@@ -52,6 +52,31 @@ function MemberCount({ total, failed }: { total: number; failed: number }) {
   );
 }
 
+/**
+ * How far an unfinished group has got: a thin bar and `finished / total`, so a collapsed group shows
+ * its jobs moving without being opened. Nothing once every member has finished.
+ */
+function GroupProgress({ statuses }: { statuses: OverallStatus[] }) {
+  const running = statuses.filter((s) => s === 'in_progress').length;
+  const queued = statuses.filter((s) => s === 'pending').length;
+  if (running + queued === 0) return null;
+  const total = statuses.length;
+  const finished = total - running - queued;
+  const parts = [`${finished} of ${total} finished`];
+  if (running) parts.push(`${running} running`);
+  if (queued) parts.push(`${queued} queued`);
+  return (
+    <span className={styles.progress} title={parts.join(' · ')}>
+      <span className={styles.progressTrack} aria-hidden="true">
+        <span className={styles.progressFill} style={{ width: `${(finished / total) * 100}%` }} />
+      </span>
+      <Text className={styles.small}>
+        {finished} / {total}
+      </Text>
+    </span>
+  );
+}
+
 /** The header row of a matrix group: worst status, name, member count, failures and overall span. */
 export function MatrixGroupRow({
   name,
@@ -92,6 +117,7 @@ export function MatrixGroupRow({
           <Icon icon={open ? ChevronDownIcon : ChevronRightIcon} size={16} className={styles.chevron} />
           <Text className={styles.bold}>{name}</Text>
           <MemberCount total={statuses.length} failed={statuses.filter((s) => s === 'failure').length} />
+          <GroupProgress statuses={statuses} />
         </span>
       </td>
       <td className={styles.mutedCell}>{duration}</td>

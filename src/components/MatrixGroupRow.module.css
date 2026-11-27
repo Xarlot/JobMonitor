@@ -83,3 +83,28 @@
   line-height: 18px;
   text-align: center;
 }
+
+/* An unfinished group's progress: a short bar and `finished / total`, muted beside the count. */
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  color: var(--fgColor-muted);
+}
+
+.progressTrack {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bgColor-neutral-muted);
+  overflow: hidden;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--bgColor-accent-emphasis);
+  transition: width 0.3s ease;
+}

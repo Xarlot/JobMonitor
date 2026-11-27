@@ -12,6 +12,11 @@ All notable changes to **Job Monitor** are documented here. The format loosely f
   (`LoadSave / LoadExcel/28` nests as `LoadSave` › `LoadExcel` › `28`). A group whose only child is
   another group shows as one row (`A / B`). A leading `[group]` in a job name still wins in every mode.
 
+### Changed
+- **A collapsed group shows its progress.** While any of its jobs are running or queued, a Tree group's
+  header carries a short bar and `finished / total` (hover for running and queued counts), next to the
+  failed count — on flow runs and on pull request checks.
+
 ## [3.11.0]
 
 **A matrix folds into one row, and the app sends nothing.** Job lists get a Tree layout that collapses

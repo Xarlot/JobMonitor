@@ -206,6 +206,26 @@ describe('JobsTable', () => {
     expect(screen.getByTitle('all 2 failed')).toBeInTheDocument();
   });
 
+  it('shows how far a collapsed group has got while members run', () => {
+    wrap(
+      table([
+        job('test (a)'),
+        job('test (b)', 'failure'),
+        job('test (c)', null, 'in_progress'),
+        job('test (d)', null, 'queued'),
+      ]),
+    );
+    click('Tree');
+    expect(headerText()).toBe('test1 / 42 / 4');
+    expect(screen.getByTitle('2 of 4 finished · 1 running · 1 queued')).toBeInTheDocument();
+  });
+
+  it('drops the progress once every member has finished', () => {
+    wrap(table([job('test (a)'), job('test (b)')]));
+    click('Tree');
+    expect(screen.queryByTitle(/finished/)).toBeNull();
+  });
+
   it('Failed jobs hides what passed, and combines with Tree', () => {
     wrap(table(matrix()));
     click('Failed jobs');
