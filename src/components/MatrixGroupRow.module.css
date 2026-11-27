@@ -1,0 +1,85 @@
+.cell {
+  padding: 6px var(--base-size-8);
+  border-bottom: 1px solid var(--borderColor-muted);
+  font-size: var(--text-body-size-small);
+  vertical-align: middle;
+}
+
+.statusCell {
+  composes: cell;
+  width: 160px;
+}
+
+.nameCell {
+  composes: cell;
+}
+
+.mutedCell {
+  composes: cell;
+  color: var(--fgColor-muted);
+  white-space: nowrap;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--bgColor-muted);
+  outline: none;
+}
+
+.name {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+
+/*
+ * Hung in the margin, left of the name, so a group's name starts where a plain job's name does and
+ * the names at the top level line up whether or not they are groups.
+ */
+.chevron {
+  position: absolute;
+  right: calc(100% + var(--base-size-4));
+  color: var(--fgColor-muted);
+}
+
+.bold {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* A member's name cell: one step in from the top-level names, so the nesting reads at a glance. */
+.nested {
+  padding-left: calc(var(--base-size-8) + 24px) !important;
+}
+
+.small {
+  font-size: var(--text-body-size-small);
+}
+
+.failed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  color: var(--fgColor-danger);
+}
+
+/*
+ * Looks like Primer's CounterLabel, which is not used because it appends a visually hidden
+ * ` (13)` for screen readers — copied text then reads `13 (13)`, and the number is already spoken.
+ */
+.counter {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 2em;
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-medium);
+  line-height: 18px;
+  text-align: center;
+}

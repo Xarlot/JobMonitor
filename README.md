@@ -187,8 +187,9 @@ requests you’ve used in the last hour.
 ### Pull requests
 
 Every open PR from your fork into upstream, with an overall status. Expand a PR to see all its
-check‑runs and commit statuses. Filter by **All / Active / Failed / Success**, and use **Compact**
-to hide the green noise and show only what needs attention.
+check‑runs and commit statuses. Filter by **All / Active / Failed / Success**; the same two switches
+as on Flows apply to the checks — **Grid / Tree** to fold a matrix, **All checks / Failed checks** to
+hide the green noise and show only what needs attention.
 
 Each PR also shows its **reviewers**, the way GitHub's own reviewers box does: an avatar per person or
 team with its verdict on it — approved, changes requested, commented, or still awaited. A comment after
@@ -629,11 +630,23 @@ matching a name in a given state — picks *flows*, not runs: each flow is judge
 **finished** run (a run still queued or building is passed over), and a flow that doesn't match is
 hidden, along with any group left empty. Statuses read the way GitHub reads a required check: a **skipped** or
 neutral run counts as passed, a **cancelled** one as failed (so *Failed* includes it, and *Cancelled*
-picks out just those). **Compact** hides passed/skipped jobs. Cards behave like an accordion —
+picks out just those). Two switches shape a run's job list, and both are remembered: **Grid / Tree**
+and **All jobs / Failed jobs** (see below). Cards behave like an accordion —
 expanding one collapses the rest — and you can **drag the grip** on the left to reorder flows or move
 them between groups.
 
 ![Flows](docs/screenshots/flows.png)
+
+**Tree and Failed jobs.** *Tree* folds the jobs of a matrix under one row — `test (ubuntu-latest, 21)`,
+`test (windows-latest, 21)`… become a collapsed `test` with the worst status, one count (how many
+jobs, or how many of them failed: `✗ 2 / 13`) and the span from the first start to the last finish.
+Click it to list the members by their matrix values. Jobs are grouped by name: the trailing `(…)`
+GitHub adds to a matrix job, or a `[group]` you put at the start of a job's `name:` when it has a
+custom one. *Failed jobs* hides what passed or was skipped and keeps failures and anything still
+running; with Tree, a group lists only its members that are left, and a group left with one member is
+shown as that job's ordinary row.
+
+![Tree: a matrix folded under one row](docs/screenshots/flows-tree.png)
 
 **Big runs and restarts.** A finished run's jobs never change, so once loaded they are kept for a
 week in the browser's storage: after a restart, expanding the run shows them at once without asking

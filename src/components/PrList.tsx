@@ -9,7 +9,7 @@ import {
   SyncIcon,
 } from '@primer/octicons-react';
 import { useDashboard } from '../context/DashboardContext';
-import { useViewMode } from '../context/ViewModeContext';
+import { JobViewSwitches } from './JobViewSwitches';
 import { useConfig } from '../context/ConfigContext';
 import type { PrEntry } from '../hooks/useGitHubDashboard';
 import type { OverallStatus } from '../api/types';
@@ -228,7 +228,6 @@ export function PrList({
 }: { initialFilter?: PrFilter; focusPrNumber?: number | null } = {}) {
   const { prs, listError, listUpdatedAt, isFetchingList, isFetchingChecks, refreshAll } =
     useDashboard();
-  const { compact, setCompact } = useViewMode();
   const [filter, setFilter] = useState<Filter>(initialFilter ?? 'all');
 
   // Apply a filter requested via Overview navigation.
@@ -292,14 +291,7 @@ export function PrList({
               </SegmentedControl.Button>
             ))}
           </SegmentedControl>
-          <SegmentedControl aria-label="Check view density">
-            <SegmentedControl.Button selected={!compact} onClick={() => setCompact(false)}>
-              All checks
-            </SegmentedControl.Button>
-            <SegmentedControl.Button selected={compact} onClick={() => setCompact(true)}>
-              Compact
-            </SegmentedControl.Button>
-          </SegmentedControl>
+          <JobViewSwitches noun="checks" />
         </div>
         <div className={styles.flexCenter6}>
           {listUpdatedAt && (

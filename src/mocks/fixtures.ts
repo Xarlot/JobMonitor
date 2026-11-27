@@ -969,5 +969,19 @@ export function mockJobs(runId: number): JobsResponse {
       ],
     };
   }
+  if (runId === 1002) {
+    // A matrix (and a reusable-workflow caller), for the Grouped job view.
+    return {
+      total_count: 6,
+      jobs: [
+        mk({ id: 90021, name: 'compile', started_at: at(300_000), completed_at: at(220_000) }),
+        mk({ id: 90022, name: 'test (ubuntu-latest, 21)', started_at: at(220_000), completed_at: at(130_000) }),
+        mk({ id: 90023, name: 'test (windows-latest, 21)', started_at: at(220_000), completed_at: at(90_000) }),
+        mk({ id: 90024, name: 'test (macos-latest, 21)', started_at: at(215_000), completed_at: at(110_000) }),
+        mk({ id: 90025, name: 'docs / publish (api)', started_at: at(130_000), completed_at: at(100_000) }),
+        mk({ id: 90026, name: 'docs / publish (guides)', started_at: at(130_000), completed_at: at(95_000) }),
+      ],
+    };
+  }
   return { total_count: 1, jobs: [mk({ id: 90021, name: 'compile' })] };
 }

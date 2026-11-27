@@ -4,6 +4,20 @@ All notable changes to **Job Monitor** are documented here. The format loosely f
 [Keep a Changelog](https://keepachangelog.com/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Tree job view.** The job/check toolbar now has two switches, both remembered: *Grid · Tree* and
+  *All jobs · Failed jobs* (the old *Compact*, renamed; an existing Compact choice carries over). Tree
+  folds the jobs of a matrix — `test (ubuntu-latest, 21)`, `test (windows-latest, 21)`… — under one
+  `test` row showing the worst status, one count (members, or how many of them failed) and the overall span.
+  Groups start collapsed and open on click. Jobs are grouped by name:
+  the trailing `(…)` GitHub appends to a matrix job, or an explicit `[group]` at the start of a job's
+  `name:` for jobs with a custom name. Works on flow runs and on pull request checks.
+
+### Removed
+- **Telemetry.** The desktop app no longer collects or sends usage and crash data.
+
 ## [3.10.0]
 
 **Big runs load, and finished runs stay loaded.** A run with hundreds of jobs no longer fails with a

@@ -23,7 +23,7 @@ import {
   type JobStateFilter,
   type RunStatusFilter,
 } from '../context/FlowsFilterContext';
-import { useViewMode } from '../context/ViewModeContext';
+import { JobViewSwitches } from './JobViewSwitches';
 import type { ResolvedFlow } from '../lib/flowPatterns';
 import type { FlowGroup } from '../storage/configStore';
 import { FlowRunsGrid } from './FlowRunsGrid';
@@ -69,7 +69,6 @@ function saveExpanded(id: string | null): void {
 
 function FlowsToolbar() {
   const { filter, setFilter } = useFlowsFilter();
-  const { compact, setCompact } = useViewMode();
   const jobActive = isJobFilterActive(filter);
   return (
     <div className={styles.flexCenter}>
@@ -87,14 +86,7 @@ function FlowsToolbar() {
         ))}
       </SegmentedControl>
 
-      <SegmentedControl aria-label="Job view density">
-        <SegmentedControl.Button selected={!compact} onClick={() => setCompact(false)}>
-          All jobs
-        </SegmentedControl.Button>
-        <SegmentedControl.Button selected={compact} onClick={() => setCompact(true)}>
-          Compact
-        </SegmentedControl.Button>
-      </SegmentedControl>
+      <JobViewSwitches noun="jobs" />
 
       <div className={styles.flexCenter2}>
         <Text className={styles.bodyBold}>Job filter</Text>

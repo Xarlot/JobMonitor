@@ -294,6 +294,20 @@ const shots = {
     return page;
   },
 
+  async 'flows-tree'(page) {
+    await nav(page).getByText('Flows', { exact: true }).click();
+    await page.waitForTimeout(2400);
+    await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    // The first run of the first card carries the fixtures' matrix (`test (…)`, `docs / publish (…)`).
+    if ((await page.locator('tr[aria-expanded]').count()) === 0) {
+      await page.locator('tr[class*=runRow]').first().click();
+      await page.waitForTimeout(1500);
+    }
+    await page.locator('tr[aria-expanded]').first().click();
+    await page.waitForTimeout(400);
+    return page;
+  },
+
   async failures(page) {
     await focusFailure(page);
     return page;
