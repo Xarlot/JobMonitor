@@ -41,6 +41,7 @@ function flow(over: Partial<Flow> = {}): Flow {
     maxRuns: 7,
     emptyFilter: { enabled: true, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
     match: match(),
+    jobSplit: { by: 'matrix' },
     ...over,
   };
 }

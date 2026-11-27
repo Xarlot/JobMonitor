@@ -72,6 +72,17 @@ export const flowMatchSchema = z.object({
   maxMatches: z.number().int().min(1).max(MAX_FLOW_MATCHES).default(12),
 });
 
+/**
+ * How the Tree job view splits a job name into a group and a member. A leading `[group]` marker in
+ * the name wins in every mode.
+ *  - matrix: the trailing `(…)` GitHub appends to a matrix job — `test (0)` → `test` › `0`
+ *  - slash:  every `/` — `LoadSave / LoadExcel/28` → `LoadSave` › `LoadExcel` › `28`
+ */
+export const jobSplitSchema = z.object({
+  // `catch`: a mode this version doesn't know (an earlier build had `regex`) falls back, not fails.
+  by: z.enum(['matrix', 'slash']).default('matrix').catch('matrix'),
+});
+
 export const flowSchema = z.preprocess(
   (val) => {
     if (val && typeof val === 'object') {
@@ -108,6 +119,8 @@ export const flowSchema = z.preprocess(
       emptyFilter: emptyFlowFilterSchema.prefault({}),
       /** Watch every workflow matching a regex instead of a single one. */
       match: flowMatchSchema.prefault({}),
+      /** How the Tree view folds this flow's jobs into groups. */
+      jobSplit: jobSplitSchema.prefault({}),
     })
     .superRefine((flow, ctx) => {
       if (!flow.match.pattern && !flow.workflowFile) {
@@ -459,6 +472,7 @@ export const monitorConfigSchema = z.object({
 
 export type Flow = z.infer<typeof flowSchema>;
 export type FlowMatch = z.infer<typeof flowMatchSchema>;
+export type JobSplit = z.infer<typeof jobSplitSchema>;
 export type FlowGroup = z.infer<typeof flowGroupSchema>;
 export type PollingConfig = z.infer<typeof pollingSchema>;
 export type NotificationPrefs = z.infer<typeof notificationsSchema>;

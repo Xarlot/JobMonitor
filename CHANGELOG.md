@@ -4,6 +4,14 @@ All notable changes to **Job Monitor** are documented here. The format loosely f
 [Keep a Changelog](https://keepachangelog.com/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Per-flow job grouping.** A flow's *Additional settings* pick how Tree splits its job names into
+  groups: the matrix suffix as before (`test (0)`), or every `/`, to any depth
+  (`LoadSave / LoadExcel/28` nests as `LoadSave` › `LoadExcel` › `28`). A group whose only child is
+  another group shows as one row (`A / B`). A leading `[group]` in a job name still wins in every mode.
+
 ## [3.11.0]
 
 **A matrix folds into one row, and the app sends nothing.** Job lists get a Tree layout that collapses

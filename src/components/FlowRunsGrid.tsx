@@ -464,7 +464,12 @@ export function FlowRunsGrid({
                       <tr>
                         <td colSpan={colSpan} className={styles.p0BgCanvasInset}>
                           <div className={styles.pl4Py2}>
-                            <JobsTable entry={jobsByRun[row.original.id]} owner={owner} repo={repo} />
+                            <JobsTable
+                              entry={jobsByRun[row.original.id]}
+                              owner={owner}
+                              repo={repo}
+                              split={flow.jobSplit}
+                            />
                           </div>
                         </td>
                       </tr>

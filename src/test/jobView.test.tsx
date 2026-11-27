@@ -287,3 +287,28 @@ describe('CheckRunsTable', () => {
     expect(screen.queryByRole('row', { expanded: true })).toBeNull();
   });
 });
+
+describe('JobsTable with a nested split', () => {
+  it('opens each level on its own', () => {
+    const jobs = ['L / Excel/1', 'L / Excel/2', 'L / Doc/1', 'L / Doc/2'].map((n) => job(n));
+    wrap(
+      <>
+        <JobViewSwitches noun="jobs" />
+        <JobsTable
+          entry={{ jobs, fetchedFp: '', loading: false, error: null }}
+          owner="o"
+          repo="r"
+          split={{ by: 'slash' }}
+        />
+      </>,
+    );
+    click('Tree');
+    expect(shown('Excel')).toBe(false);
+    fireEvent.click(screen.getByRole('row', { expanded: false }));
+    expect(shown('Excel')).toBe(true);
+    expect(shown('Doc')).toBe(true);
+    expect(screen.queryAllByText('1')).toHaveLength(0);
+    fireEvent.click(screen.getByText('Excel').closest('tr')!);
+    expect(screen.queryAllByText('1')).toHaveLength(1);
+  });
+});

@@ -367,7 +367,8 @@ exported as JSON:
       "events": ["workflow_dispatch", "push"],
       "maxRuns": 5,
       "emptyFilter": { "enabled": false, "mode": "hide", "by": "no_runs", "minArtifactKB": 0, "jobName": "", "jobState": "skipped" },
-      "match": { "pattern": "", "by": "name", "caseSensitive": false, "maxMatches": 12 }
+      "match": { "pattern": "", "by": "name", "caseSensitive": false, "maxMatches": 12 },
+      "jobSplit": { "by": "matrix" }
     },
     {
       "id": "uuid-2",

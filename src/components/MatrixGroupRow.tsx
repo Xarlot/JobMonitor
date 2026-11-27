@@ -9,6 +9,11 @@ import styles from './MatrixGroupRow.module.css';
 
 export { styles as matrixStyles };
 
+/** Left padding of a name cell `depth` levels into a tree; undefined at the top. */
+export function nestIndent(depth: number): React.CSSProperties | undefined {
+  return depth > 0 ? { paddingLeft: `calc(var(--base-size-8) + ${depth * 24}px)` } : undefined;
+}
+
 /**
  * Open/closed state for the matrix groups of one table. Every group starts closed — the header
  * already shows the worst status and the tally — and opens only when clicked.
@@ -55,6 +60,7 @@ export function MatrixGroupRow({
   onToggle,
   duration,
   started,
+  depth = 0,
 }: {
   name: string;
   statuses: OverallStatus[];
@@ -62,6 +68,8 @@ export function MatrixGroupRow({
   onToggle: () => void;
   duration: string;
   started: string;
+  /** How deep in the tree this group sits, for indentation. */
+  depth?: number;
 }) {
   return (
     <tr
@@ -79,7 +87,7 @@ export function MatrixGroupRow({
       <td className={styles.statusCell}>
         <StatusBadge status={aggregateStatuses(statuses)} />
       </td>
-      <td className={styles.nameCell}>
+      <td className={styles.nameCell} style={nestIndent(depth)}>
         <span className={styles.name}>
           <Icon icon={open ? ChevronDownIcon : ChevronRightIcon} size={16} className={styles.chevron} />
           <Text className={styles.bold}>{name}</Text>

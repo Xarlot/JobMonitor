@@ -32,6 +32,7 @@ const BRANCH = '2026.1';
 
 /** A flow that watches one concrete workflow (no regex expansion). */
 const ONE_WORKFLOW: Flow['match'] = { pattern: '', by: 'name', caseSensitive: false, maxMatches: 12 };
+const MATRIX_SPLIT: Flow['jobSplit'] = { by: 'matrix' };
 
 export const MOCK_CONFIG: MonitorConfig = {
   version: 1,
@@ -88,6 +89,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
+      jobSplit: MATRIX_SPLIT,
     },
     {
       id: 'flow-wpf',
@@ -100,6 +102,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
+      jobSplit: MATRIX_SPLIT,
     },
     {
       id: 'flow-visualtests',
@@ -112,6 +115,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
+      jobSplit: MATRIX_SPLIT,
     },
     {
       id: 'flow-java-cron',
@@ -124,6 +128,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
+      jobSplit: MATRIX_SPLIT,
     },
     {
       id: 'flow-publish',
@@ -136,6 +141,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
+      jobSplit: MATRIX_SPLIT,
     },
     {
       // No runs in the mock; its own filter hides it — demonstrates per-flow empty filtering.
@@ -149,6 +155,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: true, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
+      jobSplit: MATRIX_SPLIT,
     },
     {
       // Regex flow: expands into one card per matching workflow (nightly-*.yml).
@@ -162,6 +169,7 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: { pattern: '^nightly-', by: 'file', caseSensitive: false, maxMatches: 12 },
+      jobSplit: MATRIX_SPLIT,
     },
   ],
   groups: [

@@ -642,9 +642,12 @@ them between groups.
 jobs, or how many of them failed: `✗ 2 / 13`) and the span from the first start to the last finish.
 Click it to list the members by their matrix values. Jobs are grouped by name: the trailing `(…)`
 GitHub adds to a matrix job, or a `[group]` you put at the start of a job's `name:` when it has a
-custom one. *Failed jobs* hides what passed or was skipped and keeps failures and anything still
-running; with Tree, a group lists only its members that are left, and a group left with one member is
-shown as that job's ordinary row.
+custom one. Each flow can split names differently — *Additional settings → Split job names by*:
+the matrix suffix (the default, `test (0)` → `test`) or every `/`, one level each
+(`LoadSave / LoadExcel/28` → `LoadSave` › `LoadExcel` › `28`).
+*Failed jobs* hides what passed or was skipped and keeps failures and anything still running; with
+Tree, a group lists only its members that are left, and a group left with one member is shown as that
+job's ordinary row.
 
 ![Tree: a matrix folded under one row](docs/screenshots/flows-tree.png)
 

@@ -1,13 +1,13 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Flash, IconButton, Spinner, Text } from '@primer/react';
 import { InfoIcon, LinkExternalIcon, TerminalIcon } from '@primer/octicons-react';
 import type { Job } from '../api/types';
 import type { JobsCacheEntry } from '../hooks/useFlows';
 import { statusToOverall } from '../lib/status';
-import { groupMatrix, groupSpan } from '../lib/matrixGroups';
+import { groupJobTree, groupSpan, jobNameSplitter, type JobSplit, type JobTreeEntry } from '../lib/matrixGroups';
 import { isQuietStatus, useViewMode } from '../context/ViewModeContext';
 import { StatusBadge } from './StatusBadge';
-import { MatrixGroupRow, matrixStyles, useMatrixExpand } from './MatrixGroupRow';
+import { MatrixGroupRow, nestIndent, useMatrixExpand } from './MatrixGroupRow';
 import { JobSummaryDialog } from './JobSummaryDialog';
 import { JobLogsDialog } from './JobLogsDialog';
 import { ShowInFailuresButton } from './ShowInFailuresButton';
@@ -20,12 +20,17 @@ export function JobsTable({
   entry,
   owner,
   repo,
+  split,
 }: {
   entry: JobsCacheEntry | undefined;
   owner: string;
   repo: string;
+  /** The flow's rule for folding jobs into groups in the Tree view; the matrix suffix by default. */
+  split?: JobSplit;
 }) {
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the fields, not the object
+  const parseName = useMemo(() => jobNameSplitter(split), [split?.by]);
   const { compact, grouped } = useViewMode();
   const expand = useMatrixExpand();
 
@@ -53,12 +58,12 @@ export function JobsTable({
   const hidden = entry.jobs.length - jobs.length;
   const shown = new Set<Job>(jobs);
 
-  const renderJob = (job: Job, label?: string) => (
+  const renderJob = (job: Job, label?: string, depth = 0) => (
     <tr key={job.id}>
       <td className={styles.px2Small}>
         <StatusBadge status={statusToOverall(job.status, job.conclusion)} />
       </td>
-      <td className={label === undefined ? styles.px2Small2 : `${styles.px2Small2} ${matrixStyles.nested}`}>
+      <td className={styles.px2Small2} style={nestIndent(depth)}>
         <Text className={styles.bold}>{label ?? job.name}</Text>
         {job.steps.length > 0 && (
           <Text className={styles.fgMutedMl2}>{job.steps.length} steps</Text>
@@ -104,6 +109,29 @@ export function JobsTable({
     </tr>
   );
 
+  // Groups are counted and coloured from the whole run; the filter only decides which jobs are listed.
+  const renderTree = (entries: JobTreeEntry<Job>[], depth: number): React.ReactNode[] =>
+    entries.map((e) => {
+      if (e.kind === 'item') return renderJob(e.item, e.label, depth);
+      const statuses = e.members.map((m) => statusToOverall(m.status, m.conclusion));
+      const open = expand.isOpen(e.key);
+      const span = groupSpan(e.members);
+      return (
+        <Fragment key={`group:${e.key}`}>
+          <MatrixGroupRow
+            name={e.name}
+            statuses={statuses}
+            open={open}
+            onToggle={() => expand.toggle(e.key)}
+            duration={formatDuration(span.start, span.end)}
+            started={formatRelative(span.start)}
+            depth={depth}
+          />
+          {open && renderTree(e.children, depth + 1)}
+        </Fragment>
+      );
+    });
+
   return (
     <>
       {hidden > 0 && (
@@ -119,31 +147,7 @@ export function JobsTable({
       <table className={styles.width}>
         <tbody>
           {grouped
-            ? groupMatrix(entry.jobs, (j) => j.name).map((e) => {
-                if (e.kind === 'item') return shown.has(e.item) ? renderJob(e.item) : null;
-                // Counted and coloured from the whole matrix; the filter only decides which
-                // members are listed under it.
-                const visible = e.members.filter((m) => shown.has(m.item));
-                if (visible.length === 0) return null;
-                // One member left after the filter is not a group: list it as it is named.
-                if (visible.length === 1) return renderJob(visible[0].item);
-                const statuses = e.members.map((m) => statusToOverall(m.item.status, m.item.conclusion));
-                const open = expand.isOpen(e.key);
-                const span = groupSpan(e.members.map((m) => m.item));
-                return (
-                  <Fragment key={`group:${e.key}`}>
-                    <MatrixGroupRow
-                      name={e.name}
-                      statuses={statuses}
-                      open={open}
-                      onToggle={() => expand.toggle(e.key)}
-                      duration={formatDuration(span.start, span.end)}
-                      started={formatRelative(span.start)}
-                    />
-                    {open && visible.map((m) => renderJob(m.item, m.label))}
-                  </Fragment>
-                );
-              })
+            ? renderTree(groupJobTree(entry.jobs, (j) => j.name, parseName, (j) => shown.has(j)), 0)
             : jobs.map((job) => renderJob(job))}
         </tbody>
       </table>

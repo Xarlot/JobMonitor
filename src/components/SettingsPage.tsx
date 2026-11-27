@@ -41,6 +41,7 @@ import {
   type FailureReportsConfig,
   type Flow,
   type FlowMatch,
+  type JobSplit,
   type MergedPrsConfig,
   type MonitorConfig,
   type NotificationPrefs,
@@ -498,6 +499,34 @@ function PatternFields({
   );
 }
 
+const JOB_SPLIT_LABELS: Record<JobSplit['by'], string> = {
+  matrix: 'Matrix suffix — test (0)',
+  slash: 'Every slash — Group / Sub/28',
+};
+
+/** How the Tree view folds this flow's jobs: one of the presets. */
+function JobSplitFields({ split, onChange }: { split: JobSplit; onChange: (next: JobSplit) => void }) {
+  return (
+    <div>
+      <FormControl>
+        <FormControl.Label>Split job names by</FormControl.Label>
+        <Select value={split.by} onChange={(e) => onChange({ by: e.target.value as JobSplit['by'] })}>
+          {(Object.keys(JOB_SPLIT_LABELS) as JobSplit['by'][]).map((by) => (
+            <Select.Option key={by} value={by}>
+              {JOB_SPLIT_LABELS[by]}
+            </Select.Option>
+          ))}
+        </Select>
+      </FormControl>
+      <Text className={styles.blockSmall}>
+        Used by the Tree view of this flow’s runs. Each split is a level of the tree; jobs that share a
+        group fold into one row, and a group with a single job stays an ordinary row. A leading
+        [group] in a job name groups it in every mode.
+      </Text>
+    </div>
+  );
+}
+
 function FlowEditor({
   flow,
   upstream,
@@ -686,6 +715,11 @@ function FlowEditor({
                   block
                 />
               </FormControl>
+            </div>
+
+            {/* How the Tree view folds jobs */}
+            <div className={styles.mt3Pt3}>
+              <JobSplitFields split={flow.jobSplit} onChange={(next) => set('jobSplit', next)} />
             </div>
 
             {/* Per-flow visibility filter */}
@@ -1782,6 +1816,7 @@ export function SettingsPage() {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: { pattern: '', by: 'name', caseSensitive: false, maxMatches: 12 },
+      jobSplit: { by: 'matrix' },
     };
     update({ flows: [...draft.flows, flow] });
   };
