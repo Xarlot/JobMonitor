@@ -102,7 +102,8 @@ export const MOCK_CONFIG: MonitorConfig = {
       maxRuns: 5,
       emptyFilter: { enabled: false, mode: 'hide', by: 'no_runs', minArtifactKB: 0, jobName: '', jobState: 'skipped' },
       match: ONE_WORKFLOW,
-      jobSplit: MATRIX_SPLIT,
+      // Split at every `/`: its run #1006 nests suites › groups › shards in the Tree view.
+      jobSplit: { by: 'slash' },
     },
     {
       id: 'flow-visualtests',
@@ -788,7 +789,16 @@ export function mockWorkflowRuns(ref = 'check-pull-request-java.yml'): WorkflowR
         })
       : latest === 'failure'
         ? run({ id: 1003, path, workflow_id, display_title: RUN_TITLES[0], event: 'workflow_dispatch', head_sha: SHA_FAIL, conclusion: 'failure', run_started_at: ago(3) })
-        : run({ id: 1002, path, workflow_id, display_title: RUN_TITLES[0], head_sha: SHA_OK, conclusion: 'success', run_started_at: ago(3) });
+        : run({
+            // wpf-tests gets its own green run: its jobs nest by `/` (see mockJobs, run 1006).
+            id: file === 'wpf-tests.yml' ? 1006 : 1002,
+            path,
+            workflow_id,
+            display_title: RUN_TITLES[0],
+            head_sha: SHA_OK,
+            conclusion: 'success',
+            run_started_at: ago(3),
+          });
 
   // For a failing flow the recent history is mostly red (mirrors a broken cron);
   // otherwise it's green.
@@ -990,6 +1000,23 @@ export function mockJobs(runId: number): JobsResponse {
         mk({ id: 90026, name: 'docs / publish (guides)', started_at: at(130_000), completed_at: at(95_000) }),
       ],
     };
+  }
+  if (runId === 1006) {
+    // Names that nest at every `/`, for a flow split by slash: suite › group › shard.
+    const shard = (id: number, name: string, from: number, to: number) =>
+      mk({ id, name, started_at: at(from), completed_at: at(to) });
+    const jobs = [
+      shard(90061, 'compile', 300_000, 230_000),
+      shard(90062, 'LoadSave Xlsb→OpenXml / LoadExcel Xlsb→OpenXml Xlsb/1', 230_000, 150_000),
+      shard(90063, 'LoadSave Xlsb→OpenXml / LoadExcel Xlsb→OpenXml Xlsb/2', 230_000, 140_000),
+      shard(90064, 'LoadSave Xlsb→OpenXml / LoadExcel Xlsb→OpenXml Xlsb/3', 228_000, 145_000),
+      shard(90065, 'LoadSave Xlsb→OpenXml / SaveExcel OpenXml→Xlsb/1', 226_000, 160_000),
+      shard(90066, 'LoadSave Xlsb→OpenXml / SaveExcel OpenXml→Xlsb/2', 226_000, 155_000),
+      shard(90067, 'PrintLayout WIN Layout/1', 225_000, 120_000),
+      shard(90068, 'PrintLayout WIN Layout/2', 225_000, 110_000),
+      shard(90069, 'PrintLayout WIN Layout/3', 224_000, 118_000),
+    ];
+    return { total_count: jobs.length, jobs };
   }
   return { total_count: 1, jobs: [mk({ id: 90021, name: 'compile' })] };
 }

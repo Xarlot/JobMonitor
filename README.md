@@ -651,6 +651,8 @@ job's ordinary row.
 
 ![Tree: a matrix folded under one row](docs/screenshots/flows-tree.png)
 
+![Tree: a flow split at every `/`, two levels open](docs/screenshots/flows-nested.png)
+
 **Big runs and restarts.** A finished run's jobs never change, so once loaded they are kept for a
 week in the browser's storage: after a restart, expanding the run shows them at once without asking
 GitHub. A run with hundreds of jobs — a re-run of a big matrix — is read in smaller pages, several at a

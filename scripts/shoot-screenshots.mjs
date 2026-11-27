@@ -308,6 +308,29 @@ const shots = {
     return page;
   },
 
+  async 'flows-nested'(page) {
+    await nav(page).getByText('Flows', { exact: true }).click();
+    await page.waitForTimeout(2400);
+    await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    // wpf-tests splits at every `/`; its latest run (#1006) nests suite › group › shard.
+    const card = page.locator('#flow-flow-wpf');
+    await card.scrollIntoViewIfNeeded();
+    // Collapsed on the board by default: open it from its header.
+    if ((await card.locator('tr[class*=runRow]').count()) === 0) {
+      await card.getByRole('heading', { name: 'wpf-tests' }).click();
+      await page.waitForTimeout(1200);
+    }
+    if ((await card.locator('tr[aria-expanded]').count()) === 0) {
+      await card.locator('tr[class*=runRow]').first().click();
+      await page.waitForTimeout(1500);
+    }
+    await card.locator('tr[aria-expanded]', { hasText: 'LoadSave' }).first().click();
+    await page.waitForTimeout(300);
+    await card.locator('tr[aria-expanded]', { hasText: 'LoadExcel' }).first().click();
+    await page.waitForTimeout(400);
+    return card;
+  },
+
   async failures(page) {
     await focusFailure(page);
     return page;
