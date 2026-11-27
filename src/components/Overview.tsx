@@ -38,7 +38,6 @@ import { UnmatchedFlowsDialog } from './UnmatchedFlowsDialog';
 import { runIdFromUrl } from '../api/endpoints';
 import styles from './Overview.module.css';
 import { Icon } from './Icon';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 /** The card's left edge, keyed by status. A CSS value, since it is chosen at runtime. */
 const STATUS_BORDER: Record<OverallStatus, string> = {
@@ -403,7 +402,6 @@ export function Overview({
           leadingVisual={PlusIcon}
           size="small"
           onClick={() => {
-                Telemetry.featureUsed(Feature.FLOW_GROUP_CREATED);
                 setGroupPrompt({ mode: 'create' });
               }}
         >
@@ -471,7 +469,6 @@ export function Overview({
                       className={styles.attentionFgSmall}
                       title={`Placed here but not available right now:\n${section.pinnedMissing.map(describeId).join('\n')}\n\nClick to review / remove.`}
                       onClick={() => {
-                        Telemetry.featureUsed(Feature.FLOW_UNMATCHED_DIALOG_OPENED);
                         setCleanupOpen(true);
                       }}
                     >
@@ -487,7 +484,6 @@ export function Overview({
                         aria-label="Rename group"
                         icon={PencilIcon}
                         onClick={() => {
-                          Telemetry.featureUsed(Feature.FLOW_EDITED);
                           setGroupPrompt({ mode: 'rename', group });
                         }}
                       />

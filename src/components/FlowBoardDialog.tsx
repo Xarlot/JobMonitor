@@ -5,7 +5,6 @@ import { Modal } from './Modal';
 import { useFlowGroups } from '../hooks/useFlowGroups';
 import { safeParseBoard } from '../storage/configStore';
 import styles from './FlowBoardDialog.module.css';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 /**
  * Export / import the flows + grouping "board" as JSON. Self-contained and keyed
@@ -49,7 +48,6 @@ export function FlowBoardDialog({ onClose }: { onClose: () => void }) {
     }
     // Counted here rather than on the click: everything above rejects the input, and an import
     // that failed validation is not an import — it is someone finding out their file is wrong.
-    Telemetry.featureUsed(Feature.FLOW_BOARD_IMPORTED);
     applyBoard(res.board);
     setDone(`Imported ${res.board.flows.length} flows and ${res.board.groups.length} groups.`);
     setImportText('');

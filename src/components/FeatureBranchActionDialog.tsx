@@ -31,8 +31,6 @@ import type { ForkStanding } from '../hooks/useFeatureBranches';
 import { useComposePrText } from '../hooks/useComposePrText';
 import { forkRepo } from '../storage/configStore';
 import { Modal } from './Modal';
-import { ErrorCategory, Feature, Operation, Telemetry } from '../lib/telemetry';
-import { categorizeError } from '../lib/telemetry/errorCategory';
 import styles from './FeatureBranchActionDialog.module.css';
 import { Icon } from './Icon';
 import { syncBranchName } from '../api/featureBranchActions';
@@ -125,19 +123,10 @@ export function FeatureBranchActionDialog({
 
   const perform = async () => {
     setBusy(true);
-    // Every branch action is several requests behind one button, and the button reports only
-    // "working…". Timing the whole switch measures what the person is actually waiting through;
-    // timing the individual requests inside would measure something nobody experiences.
-    //
-    // `pull` gets its own operation: it is the fork-sync path and it is the slow one, since it
-    // waits on GitHub's merge-upstream rather than on a write we control.
-    const operation = action.kind === 'pull' ? Operation.GH_FORK_SYNC : Operation.GH_BRANCH_ACTION;
-    const startedAtMs = performance.now();
     try {
       let result: ActionOutcome;
       switch (action.kind) {
         case 'sync':
-          Telemetry.featureUsed(Feature.BRANCH_SYNC);
           result = await syncIntoFeatureBranch({
             owner,
             repo,
@@ -146,7 +135,6 @@ export function FeatureBranchActionDialog({
           });
           break;
         case 'offer':
-          Telemetry.featureUsed(Feature.BRANCH_OFFER);
           result = await proposeToFeatureBranch({
             owner,
             repo,
@@ -171,19 +159,11 @@ export function FeatureBranchActionDialog({
           break;
         }
         case 'pull':
-          Telemetry.featureUsed(Feature.BRANCH_FORK_SYNCED);
           result = await pullIntoFork(config.fork.owner, forkRepo(config), action.branch);
           break;
       }
       setOutcome(result);
-      // A refused action is a failure of the operation even though nothing threw: the request was
-      // made, GitHub answered, and the person did not get what they asked for.
-      if (result.ok) Telemetry.operationCompleted(operation, performance.now() - startedAtMs);
-      else Telemetry.operationFailed(operation, ErrorCategory.UNKNOWN);
       onDone();
-    } catch (error) {
-      Telemetry.operationFailed(operation, categorizeError(error));
-      throw error;
     } finally {
       setBusy(false);
     }

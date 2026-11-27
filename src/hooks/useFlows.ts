@@ -34,7 +34,6 @@ import { mergeRunResponses, queryKey } from '../lib/flowRunsMerge';
 import { devLog } from '../lib/devLog';
 import { useVisibility } from './useVisibility';
 import { usePolling } from './usePolling';
-import { Operation } from '../lib/telemetry';
 import { useExpandState } from './useExpandState';
 
 export interface JobsCacheEntry {
@@ -228,7 +227,6 @@ export function useFlow(flow: Flow): FlowState {
     fn: fetchRuns,
     intervalMs: runsIntervalMs,
     enabled,
-    op: Operation.GH_FLOW_RUNS_POLL,
   });
 
   const loadJobs = useCallback(
@@ -300,7 +298,6 @@ export function useFlow(flow: Flow): FlowState {
     fn: pollJobs,
     intervalMs: jobsIntervalMs,
     enabled,
-    op: Operation.GH_JOBS_FETCH,
   });
 
   // Fetch jobs promptly when a job-based filter turns on or the run set changes.

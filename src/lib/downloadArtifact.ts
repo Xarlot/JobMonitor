@@ -1,6 +1,5 @@
 import { ghGetBlob } from '../api/githubClient';
 import { artifactZipPath } from '../api/endpoints';
-import { Operation, Telemetry } from './telemetry';
 
 /**
  * Fetch one artifact's zip.
@@ -12,9 +11,7 @@ import { Operation, Telemetry } from './telemetry';
  * bundles happen to contain.
  */
 export function fetchArtifactZip(owner: string, repo: string, artifactId: number): Promise<Blob> {
-  return Telemetry.measure(Operation.GH_ARTIFACT_DOWNLOAD, () =>
-    ghGetBlob(artifactZipPath(owner, repo, artifactId)),
-  );
+  return ghGetBlob(artifactZipPath(owner, repo, artifactId));
 }
 
 /** Make a filesystem-safe `.zip` name from an artifact name. */

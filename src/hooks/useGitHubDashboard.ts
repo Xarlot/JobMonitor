@@ -39,7 +39,6 @@ import { SCAN_WINDOW_MS } from '../lib/failures';
 import { detectNewlyCompleted, prPhase } from '../lib/completion';
 import { sendNotification } from '../lib/notifications';
 import { createVerdictLog, devWarn } from '../lib/devLog';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import { useConfig } from '../context/ConfigContext';
 import { useAuth } from '../context/AuthContext';
 import { useVisibility } from './useVisibility';
@@ -254,13 +253,7 @@ export function shouldScanMerged(opts: {
 }
 
 /**
- * The two states counted for telemetry, as last seen. Counted when one turns *on*, so an
- * install that sits in it all day counts once, not once per poll or per changed PR.
- */
-const prListState = { allFilteredOut: false, paged: false };
-
-/**
- * Log and count one read of the open-PR list. The log line is written only when the outcome
+ * Log one read of the open-PR list. The log line is written only when the outcome
  * changes, so a poll every minute costs a line when something moves and nothing otherwise.
  */
 function reportPrList(
@@ -276,11 +269,6 @@ function reportPrList(
   const message = allFilteredOut
     ? `PR list: GitHub returned ${pulls.length} open PRs and none are from ${config.fork.owner} — the tab is empty`
     : `PR list: ${ours.length} of ${pulls.length} open PRs shown (${pages} ${pages === 1 ? 'page' : 'pages'})`;
-  if (allFilteredOut && !prListState.allFilteredOut)
-    Telemetry.featureUsed(Feature.PR_LIST_ALL_FILTERED_OUT);
-  if (pages > 1 && !prListState.paged) Telemetry.featureUsed(Feature.PR_LIST_PAGED);
-  prListState.allFilteredOut = allFilteredOut;
-  prListState.paged = pages > 1;
   if (!logPrList('open', verdict, message, info)) return;
   if (truncated)
     devWarn('prs', `PR list: stopped after ${pages} pages — some open PRs were not read`, {
@@ -450,13 +438,11 @@ export function useGitHubDashboard(): DashboardState {
     fn: fetchList,
     intervalMs: listIntervalMs,
     enabled,
-    op: Operation.GH_PR_LIST_POLL,
   });
   const checks = usePolling({
     fn: fetchChecks,
     intervalMs: checksIntervalMs,
     enabled,
-    op: Operation.GH_CHECKS_POLL,
   });
 
   // Promptly fetch checks when the set of PRs (or their heads) changes, rather than
@@ -541,9 +527,7 @@ export function useGitHubDashboard(): DashboardState {
     for (const e of stale) threadsForRef.current.set(e.pr.number, e.pr.updated_at);
     void Promise.allSettled(
       stale.map(async (e) => {
-        const data = await Telemetry.measure(Operation.GH_REVIEW_THREADS_READ, () =>
-          fetchReviewThreads(owner, repo, e.pr.number),
-        );
+        const data = await fetchReviewThreads(owner, repo, e.pr.number);
         return [e.pr.number, data] as const;
       }),
     ).then((results) => {
@@ -568,9 +552,7 @@ export function useGitHubDashboard(): DashboardState {
   const refreshReviewThreads = useCallback(
     async (prNumber: number) => {
       const { owner, repo } = config.upstream;
-      const data = await Telemetry.measure(Operation.GH_REVIEW_THREADS_READ, () =>
-        fetchReviewThreads(owner, repo, prNumber),
-      );
+      const data = await fetchReviewThreads(owner, repo, prNumber);
       setReviewThreads((prev) => new Map(prev).set(prNumber, data));
     },
     [config.upstream],

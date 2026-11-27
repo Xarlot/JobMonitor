@@ -32,7 +32,6 @@ import { RerunFlowRunButton, RunWorkflowButton } from './FlowRunActions';
 import { formatDuration, formatRelative } from '../lib/format';
 import styles from './FlowRunsGrid.module.css';
 import { Icon } from './Icon';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 interface TableMeta {
   isExpanded: (runId: number) => boolean;
@@ -265,11 +264,9 @@ export function FlowRunsGrid({
     meta: {
       isExpanded,
       onTimeline: (run: WorkflowRun) => {
-        Telemetry.featureUsed(Feature.LOGS_TIMELINE_OPENED);
         setTimelineRun(run);
       },
       onSummary: (run: WorkflowRun) => {
-        Telemetry.featureUsed(Feature.LOGS_OVERALL_SUMMARY_OPENED);
         setSummaryRun(run);
       },
       owner,
@@ -451,7 +448,6 @@ export function FlowRunsGrid({
                     <tr
                       onClick={() => {
                         // Expanding a run is how someone goes from "it is red" to "which job".
-                        if (!open) Telemetry.featureUsed(Feature.FLOW_RUN_EXPANDED);
                         onToggleRun(row.original);
                       }}
                       className={styles.runRow}

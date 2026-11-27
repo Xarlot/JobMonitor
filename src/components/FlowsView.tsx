@@ -32,7 +32,6 @@ import { UnmatchedFlowsDialog } from './UnmatchedFlowsDialog';
 import { PromptDialog } from './PromptDialog';
 import { GroupStatusCounts, groupVerdict } from './GroupStatusCounts';
 import styles from './FlowsView.module.css';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 const RUN_FILTERS: { value: RunStatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -80,8 +79,6 @@ function FlowsToolbar() {
             key={f.value}
             selected={filter.runStatus === f.value}
             onClick={() => {
-              if (f.value !== 'all' && f.value !== filter.runStatus)
-                Telemetry.featureUsed(Feature.FLOW_STATUS_FILTER_USED);
               setFilter({ ...filter, runStatus: f.value });
             }}
           >
@@ -106,8 +103,6 @@ function FlowsToolbar() {
           value={filter.jobName}
           onChange={(e) => {
             const jobName = e.target.value;
-            if (!isJobFilterActive(filter) && jobName.trim())
-              Telemetry.featureUsed(Feature.FLOW_JOB_FILTER_USED);
             setFilter({ ...filter, jobName });
           }}
           placeholder="job name contains…"
@@ -142,7 +137,6 @@ function FlowsToolbar() {
           leadingVisual={XIcon}
           variant="invisible"
           onClick={() => {
-            Telemetry.featureUsed(Feature.FLOW_FILTER_CLEARED);
             setFilter(DEFAULT_FLOWS_FILTER);
           }}
         >
@@ -357,14 +351,12 @@ export function FlowsView({ focusFlowId }: { focusFlowId?: string | null }) {
           leadingVisual={PlusIcon}
           size="small"
           onClick={() => {
-                Telemetry.featureUsed(Feature.FLOW_GROUP_CREATED);
                 setGroupPrompt({ mode: 'create' });
               }}
         >
           New group
         </Button>
         <Button leadingVisual={DownloadIcon} size="small" onClick={() => {
-            Telemetry.featureUsed(Feature.FLOW_BOARD_EXPORTED);
             setBoardOpen(true);
           }}>
           Export / Import
@@ -464,7 +456,6 @@ export function FlowsView({ focusFlowId }: { focusFlowId?: string | null }) {
                     className={styles.attentionFgSmall}
                     title={`Placed here but not available right now:\n${section.pinnedMissing.map(describeId).join('\n')}\n\nClick to review / remove.`}
                     onClick={() => {
-                        Telemetry.featureUsed(Feature.FLOW_UNMATCHED_DIALOG_OPENED);
                         setCleanupOpen(true);
                       }}
                   >
@@ -480,7 +471,6 @@ export function FlowsView({ focusFlowId }: { focusFlowId?: string | null }) {
                       aria-label="Rename group"
                       icon={PencilIcon}
                       onClick={() => {
-                          Telemetry.featureUsed(Feature.FLOW_EDITED);
                           setGroupPrompt({ mode: 'rename', group });
                         }}
                     />

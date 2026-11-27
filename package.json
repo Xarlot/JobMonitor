@@ -13,40 +13,25 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "//workspaces": "The telemetry wire schema is a contract between the desktop client and the ingest receiver; both live here so one PR can change the proto, both ends and both test suites. server/** and packages/** are excluded from the Pages and desktop workflows.",
-  "workspaces": [
-    "packages/*",
-    "server/*"
-  ],
   "scripts": {
-    "//dev": "Three applications live here; the flag chooses. `npm run dev -- --help` lists them.",
-    "dev": "node scripts/dev.mjs",
-    "build": "tsc --noEmit && vite build && npm run build:telemetry",
-    "build:telemetry": "vite build --config vite.telemetry.config.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:schema": "npm test -w @jobmonitor/telemetry-schema",
-    "test:all": "npm run test && npm run test:schema",
-    "typecheck:schema": "tsc --noEmit -p packages/telemetry-schema",
-    "proto:gen": "npm run proto:gen -w @jobmonitor/telemetry-schema",
-    "proto:check": "npm run proto:check -w @jobmonitor/telemetry-schema",
-    "telemetry:keys": "node packages/telemetry-schema/scripts/gen-keys.mjs",
     "check-node": "node scripts/check-node.mjs",
     "icons": "node scripts/make-icon.mjs",
     "electron:dev": "npm run check-node && npm run build && npm run icons && electron .",
     "electron:dist": "npm run check-node && npm run build && npm run icons && electron-builder",
     "electron:publish": "npm run check-node && npm run build && npm run icons && electron-builder --publish always",
     "skills:sync": "node scripts/sync-skills.mjs",
-    "screenshots": "node scripts/shoot-screenshots.mjs",
-    "check-secrets": "node scripts/check-release-secrets.mjs"
+    "screenshots": "node scripts/shoot-screenshots.mjs"
   },
   "dependencies": {
     "@primer/octicons-react": "^19.28.1",
     "@primer/react": "^38.35.0",
     "@tanstack/react-table": "^9.1.2",
-    "ably": "^2.26.0",
     "electron-updater": "^6.8.9",
     "fflate": "^0.8.3",
     "react": "^19.2.8",

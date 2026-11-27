@@ -8,7 +8,6 @@
 import { ghGetText } from './githubClient';
 import { jobLogsPath } from './endpoints';
 import { devLog, devWarn } from '../lib/devLog';
-import { Operation, Telemetry } from '../lib/telemetry';
 
 interface LogEntry {
   text: string;
@@ -64,7 +63,7 @@ export async function fetchJobLog(
   jobId: number,
   ttlMs: number,
 ): Promise<string> {
-  return Telemetry.measure(Operation.GH_JOB_LOG_FETCH, () => fetchJobLog__impl(owner, repo, jobId, ttlMs));
+  return fetchJobLog__impl(owner, repo, jobId, ttlMs);
 }
 
 async function fetchJobLog__impl(

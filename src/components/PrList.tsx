@@ -30,7 +30,6 @@ import { runIdFromUrl } from '../api/endpoints';
 import { formatRelative } from '../lib/format';
 import styles from './PrList.module.css';
 import { Icon } from './Icon';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 export type PrFilter = 'all' | 'active' | 'failed' | 'success';
 type Filter = PrFilter;
@@ -87,7 +86,6 @@ function PrRow({ entry, focused }: { entry: PrEntry; focused?: boolean }) {
         onClick={() =>
           setOpen((v) => {
             // Only the opening counts. A close is the same click and would double every number.
-            if (!v) Telemetry.featureUsed(Feature.PR_CHECKS_EXPANDED);
             return !v;
           })
         }
@@ -132,7 +130,6 @@ function PrRow({ entry, focused }: { entry: PrEntry; focused?: boolean }) {
             aria-label="PR checks summary"
             onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
-              Telemetry.featureUsed(Feature.LOGS_OVERALL_SUMMARY_OPENED);
               setSummaryOpen(true);
             }}
           />
@@ -143,7 +140,6 @@ function PrRow({ entry, focused }: { entry: PrEntry; focused?: boolean }) {
             aria-label="PR check timeline"
             onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
-              Telemetry.featureUsed(Feature.LOGS_TIMELINE_OPENED);
               setTimelineOpen(true);
             }}
           />
@@ -177,7 +173,6 @@ function PrRow({ entry, focused }: { entry: PrEntry; focused?: boolean }) {
             aria-label="Open PR on GitHub"
             onClick={(e: React.MouseEvent) => {
               e.stopPropagation();
-              Telemetry.featureUsed(Feature.PR_OPENED_EXTERNAL);
               window.open(pr.html_url, '_blank', 'noopener');
             }}
           />

@@ -66,7 +66,6 @@ import { isMockMode } from '../mocks/mockMode';
 import { useTokenCapability } from '../hooks/useTokenCapability';
 import { useWorkflowList } from '../hooks/useWorkflowList';
 import type { TokenCapability } from '../api/tokenCapability';
-import { Feature, Telemetry } from '../lib/telemetry';
 import styles from './SettingsPage.module.css';
 import { Icon } from './Icon';
 
@@ -605,7 +604,6 @@ function FlowEditor({
               <Button
                 leadingVisual={SearchIcon}
                 onClick={() => {
-                  Telemetry.featureUsed(Feature.FLOW_WORKFLOW_BROWSER_OPENED);
                   setBrowsing(true);
                 }}
                 disabled={!canBrowse}
@@ -809,7 +807,6 @@ function NotificationsSection({
   const toggle = async (key: keyof NotificationPrefs, on: boolean) => {
     // Only the opt-in. Turning a notification off is a different question and would cancel this
     // one out in the totals.
-    if (on) Telemetry.featureUsed(Feature.NOTIFICATIONS_ENABLED);
     onChange({ [key]: on });
     // Ask for OS permission the moment the user opts in.
     if (on && supported) setPerm(await ensureNotificationPermission());
@@ -1715,28 +1712,6 @@ function FailureReportsSection({
   );
 }
 
-/**
- * What changed about the flows, recorded once per save.
- *
- * Deliberately not on `updateFlow`: that fires on every keystroke in every field, so counting
- * there would report a number closer to "characters typed" than to "flows edited" and would
- * swamp every other feature in the batch.
- *
- * Creation and deletion are already recorded at their own buttons, so an edit here means a flow
- * that existed before and is not the same afterwards. The two configuration options are recorded
- * by their *state* rather than by the toggle that set them — what is worth knowing is how many
- * installations run a pattern flow at all, not how often somebody flipped the switch.
- */
-function recordFlowEdits(before: readonly Flow[], after: readonly Flow[]): void {
-  const previous = new Map(before.map((f) => [f.id, f]));
-  for (const flow of after) {
-    const was = previous.get(flow.id);
-    if (was && JSON.stringify(was) !== JSON.stringify(flow)) Telemetry.featureUsed(Feature.FLOW_EDITED);
-    if (flow.match.pattern.trim()) Telemetry.featureUsed(Feature.FLOW_MATCH_REGEX_USED);
-    if (flow.emptyFilter.enabled) Telemetry.featureUsed(Feature.FLOW_EMPTY_FILTER_USED);
-  }
-}
-
 export function SettingsPage() {
   const { config, setConfig } = useConfig();
   const [draft, setDraft] = useState<MonitorConfig>(() => clone(config));
@@ -1772,7 +1747,6 @@ export function SettingsPage() {
       return;
     }
     setErrors([]);
-    recordFlowEdits(config.flows, result.data.flows);
     setConfig(result.data);
     setDraft(clone(result.data));
     setSavedMsg(true);
@@ -1792,7 +1766,6 @@ export function SettingsPage() {
       setJsonErrors(result.errors);
       return;
     }
-    Telemetry.featureUsed(Feature.CONFIG_IMPORTED);
     setConfig(result.config);
     setDraft(clone(result.config));
     setJsonText('');
@@ -1800,7 +1773,6 @@ export function SettingsPage() {
   };
 
   const addFlow = () => {
-    Telemetry.featureUsed(Feature.FLOW_CREATED);
     const flow: Flow = {
       id: newFlowId(),
       name: 'New flow',
@@ -1817,7 +1789,6 @@ export function SettingsPage() {
   const updateFlow = (index: number, next: Flow) =>
     update({ flows: draft.flows.map((f, i) => (i === index ? next : f)) });
   const removeFlow = (index: number) => {
-    Telemetry.featureUsed(Feature.FLOW_DELETED);
     update({ flows: draft.flows.filter((_, i) => i !== index) });
   };
 
@@ -2034,7 +2005,6 @@ export function SettingsPage() {
           readOnly
           rows={8}
           className={styles.monoSmall}
-          onCopy={() => Telemetry.featureUsed(Feature.CONFIG_EXPORTED)}
         />
         <Heading as="h3" className={styles.bodyMt3}>
           Paste JSON to import

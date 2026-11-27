@@ -39,7 +39,6 @@ import { FeatureBranchesView } from './components/FeatureBranchesView';
 import { SettingsPage } from './components/SettingsPage';
 import { setAutoUpdateEnabled } from './storage/desktopUpdates';
 import { isDesktop } from './storage/desktopSecret';
-import { Feature, Telemetry } from './lib/telemetry';
 import styles from './App.module.css';
 
 type View = 'overview' | 'prs' | 'flows' | 'branches' | 'failures' | 'diagnostics';
@@ -81,16 +80,6 @@ function Header({ onSettings, settingsActive }: { onSettings: () => void; settin
     </div>
   );
 }
-
-/** Which feature id each view records. Mirrors the nav items below. */
-const VIEW_FEATURE: Partial<Record<View, Feature>> = {
-  overview: Feature.VIEW_OVERVIEW,
-  prs: Feature.VIEW_PRS,
-  branches: Feature.VIEW_BRANCHES,
-  flows: Feature.VIEW_FLOWS,
-  failures: Feature.VIEW_FAILURES,
-  diagnostics: Feature.VIEW_DIAGNOSTICS,
-};
 
 export function App() {
   const { status } = useAuth();
@@ -177,7 +166,6 @@ export function App() {
       <Header onSettings={() =>
           setSettingsOpen((v) => {
             // Opening only. Closing is the same button and would count the visit twice.
-            if (!v) Telemetry.featureUsed(Feature.SETTINGS_OPENED);
             return !v;
           })
         } settingsActive={showSettings} />
@@ -331,10 +319,6 @@ function MainNav({
             onSelect={(e) => {
               e.preventDefault();
               if (disabled) return;
-              // From the click handler, never from render or an effect: StrictMode double-invokes
-              // effects in development, which would make dev counts twice production's.
-              const feature = VIEW_FEATURE[item.key];
-              if (feature) Telemetry.featureUsed(feature);
               onSelect(item.key);
             }}
           >

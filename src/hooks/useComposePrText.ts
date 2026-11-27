@@ -31,7 +31,6 @@ import {
 import { devLog, devWarn } from '../lib/devLog';
 import { newRequestId } from './useClaudeTriage';
 import { claudeToolsReady, composeAvailable, composeWithClaude, probeClaudeTools } from '../storage/desktopClaude';
-import { ErrorCategory, Feature, Operation, Telemetry } from '../lib/telemetry';
 
 export interface ComposedText {
   title: string;
@@ -142,8 +141,6 @@ export function useComposePrText(): ComposeState & {
         promptOverride: config.ai.pr.prompt,
       });
 
-      Telemetry.featureUsed(Feature.AI_PR_COMPOSE);
-      const startedAtMs = performance.now();
       const result = await composeWithClaude({
         prompt,
         requestId: newRequestId(),
@@ -153,13 +150,10 @@ export function useComposePrText(): ComposeState & {
       });
 
       if (!result.ok) {
-        // A failure here is not visible to the user — the template quietly takes over — which is
-        // exactly why it has to be counted. Nobody will report this one.
-        Telemetry.operationFailed(Operation.CLAUDE_PR_COMPOSE, ErrorCategory.UNKNOWN);
+        // A failure here is not visible to the user — the template quietly takes over.
         devWarn('claude', 'compose: falling back to the template', result.error);
         return finish(template(`Claude could not write this one (${result.error}).`));
       }
-      Telemetry.operationCompleted(Operation.CLAUDE_PR_COMPOSE, performance.now() - startedAtMs);
 
       devLog('claude', `compose: ${result.reply.length} chars`);
       const parsed = parseComposedPr(result.reply, fallbackTitle);

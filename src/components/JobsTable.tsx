@@ -11,7 +11,6 @@ import { JobLogsDialog } from './JobLogsDialog';
 import { ShowInFailuresButton } from './ShowInFailuresButton';
 import { formatDuration, formatRelative } from '../lib/format';
 import styles from './JobsTable.module.css';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 type OpenDialog = { job: Job; kind: 'summary' | 'logs' } | null;
 
@@ -89,7 +88,6 @@ export function JobsTable({
                   icon={InfoIcon}
                   aria-label="Job summary"
                   onClick={() => {
-                    Telemetry.featureUsed(Feature.LOGS_JOB_SUMMARY_OPENED);
                     setDialog({ job, kind: 'summary' });
                   }}
                   className={styles.mr1}
@@ -100,7 +98,6 @@ export function JobsTable({
                   icon={TerminalIcon}
                   aria-label="Job logs"
                   onClick={() => {
-                    Telemetry.featureUsed(Feature.LOGS_JOB_OPENED);
                     setDialog({ job, kind: 'logs' });
                   }}
                   className={styles.mr1}

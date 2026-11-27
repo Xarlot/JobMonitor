@@ -3,7 +3,6 @@ import { Button, Checkbox, Flash, FormControl, Heading, Text, TextInput } from '
 import { ShieldLockIcon } from '@primer/octicons-react';
 import { useAuth } from '../context/AuthContext';
 import { canRememberSecret } from '../storage/desktopSecret';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import styles from './UnlockDialog.module.css';
 
 /** Full-screen gate shown when an encrypted token exists but is locked. */
@@ -28,9 +27,7 @@ export function UnlockDialog() {
     try {
       // Timed on its own: webcrypto.ts uses 600,000 PBKDF2 iterations, so this is the first
       // thing a user waits on at every unlock.
-      await Telemetry.measure(Operation.TOKEN_DECRYPT, () => unlock(passphrase, remember));
-      Telemetry.featureUsed(Feature.TOKEN_UNLOCKED);
-      if (remember) Telemetry.featureUsed(Feature.TOKEN_REMEMBERED);
+      await unlock(passphrase, remember);
     } catch {
       // error surfaced via context
     } finally {

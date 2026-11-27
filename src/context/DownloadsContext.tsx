@@ -14,7 +14,6 @@ import { canSaveToDisk, saveToDisk, showInFolder } from '../storage/desktopDownl
 import { saveBlob } from '../lib/downloadArtifact';
 import styles from './DownloadsContext.module.css';
 import { Icon } from '../components/Icon';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 export type DownloadStatus = 'running' | 'ready' | 'saving' | 'done' | 'error';
 
@@ -87,7 +86,6 @@ export function DownloadsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const reveal = useCallback((path: string) => {
-    Telemetry.featureUsed(Feature.DOWNLOAD_REVEALED);
     void showInFolder(path);
   }, []);
 

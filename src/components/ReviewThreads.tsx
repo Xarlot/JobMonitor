@@ -66,7 +66,6 @@ import {
 } from '../lib/reviewReply';
 import { formatRelative } from '../lib/format';
 import { devWarn } from '../lib/devLog';
-import { ErrorCategory, Feature, Operation, Telemetry } from '../lib/telemetry';
 import { tooltipWrap, tooltipWrapFixed } from '../lib/tooltipWrap';
 import {
   cancelClaudeAnalysis,
@@ -79,9 +78,6 @@ import { MarkdownView } from './MarkdownView';
 import { Modal } from './Modal';
 import styles from './ReviewThreads.module.css';
 
-type FeatureId = (typeof Feature)[keyof typeof Feature];
-type OperationId = (typeof Operation)[keyof typeof Operation];
-
 function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
@@ -93,10 +89,10 @@ const plural = (n: number) => (n === 1 ? 'conversation' : 'conversations');
 /** Which open conversations a bulk resolve acts on. */
 type Bulk = 'all' | 'outdated' | 'bots';
 
-const BULK: Record<Bulk, { button: string; adjective: string; feature: FeatureId }> = {
-  all: { button: 'Resolve all', adjective: 'open', feature: Feature.REVIEW_THREADS_RESOLVED_ALL },
-  outdated: { button: 'Resolve outdated', adjective: 'outdated', feature: Feature.REVIEW_THREADS_RESOLVED_OUTDATED },
-  bots: { button: 'Resolve AI comments', adjective: 'AI review', feature: Feature.REVIEW_THREADS_RESOLVED_BOTS },
+const BULK: Record<Bulk, { button: string; adjective: string }> = {
+  all: { button: 'Resolve all', adjective: 'open' },
+  outdated: { button: 'Resolve outdated', adjective: 'outdated' },
+  bots: { button: 'Resolve AI comments', adjective: 'AI review' },
 };
 
 function bulkTargets(threads: readonly ReviewThread[], bulk: Bulk): ReviewThread[] {
@@ -118,12 +114,8 @@ function useBulkResolve(pr: PullRequest) {
     if (list.length === 0) return;
     setResult(null);
     setRunning({ bulk, done: 0, total: list.length });
-    const feature = BULK[bulk].feature;
-    Telemetry.featureUsed(feature);
     try {
-      const outcome = await Telemetry.measure(Operation.GH_REVIEW_THREAD_WRITE, () =>
-        resolveAllReviewThreads(list, (done) => setRunning({ bulk, done, total: list.length })),
-      );
+      const outcome = await resolveAllReviewThreads(list, (done) => setRunning({ bulk, done, total: list.length }));
       const adjective = bulk === 'all' ? '' : `${BULK[bulk].adjective} `;
       setResult(
         outcome.failed.length === 0
@@ -586,8 +578,7 @@ function ThreadCard({
     setBusy('resolve');
     setError(null);
     try {
-      await Telemetry.measure(Operation.GH_REVIEW_THREAD_WRITE, () => resolveReviewThread(thread.id));
-      Telemetry.featureUsed(Feature.REVIEW_THREAD_RESOLVED);
+      await resolveReviewThread(thread.id);
       await onChanged();
     } catch (e) {
       setError(errorText(e));
@@ -630,39 +621,27 @@ function ThreadCard({
       extraInstructions: config.ai.extraInstructions,
     };
     let prompt: string;
-    let operation: OperationId;
-    let feature: FeatureId;
     if (kind === 'improve') {
       prompt = buildImproveReplyPrompt({ ...base, draft: start.text, instruction: start.instruction, resolving });
-      operation = Operation.CLAUDE_REVIEW_REPLY_IMPROVE;
-      feature = Feature.AI_REVIEW_REPLY_IMPROVED;
     } else if (resolving) {
       const currentCode = await readCurrentCode();
       prompt = buildResolveNotePrompt({ ...base, promptOverride: settings.prompt, currentCode });
-      operation = Operation.CLAUDE_REVIEW_RESOLVE_NOTE;
-      feature = Feature.AI_REVIEW_RESOLVE_NOTE;
     } else {
       prompt = buildReviewReplyPrompt({ ...base, promptOverride: settings.prompt });
-      operation = Operation.CLAUDE_REVIEW_REPLY;
-      feature = Feature.AI_REVIEW_REPLY;
     }
     if (claudeId.current !== requestId) return; // cancelled while the file was read
-    Telemetry.featureUsed(feature);
-    const startedAtMs = performance.now();
     // All three run as the bridge's `reply` task: one turn, no tools, over a brief written here.
     const result = await composeWithClaude({ prompt, requestId, task: 'reply', model: settings.model, effort: settings.effort });
     if (claudeId.current !== requestId) return; // cancelled or superseded
     claudeId.current = null;
     if (!result.ok) {
       if (!result.cancelled) {
-        Telemetry.operationFailed(operation, ErrorCategory.UNKNOWN);
         devWarn('claude', `review ${kind}: no text`, result.error);
       }
       // What the user had stays in the box.
       patch({ claude: null, note: `Claude could not do this one (${result.error}).` });
       return;
     }
-    Telemetry.operationCompleted(operation, performance.now() - startedAtMs);
     const parsed =
       kind === 'write' && resolving
         ? parseResolveNote(result.reply)
@@ -702,8 +681,7 @@ function ThreadCard({
     setBusy('post');
     setError(null);
     try {
-      await Telemetry.measure(Operation.GH_REVIEW_THREAD_WRITE, () => replyToReviewThread(thread.id, text));
-      Telemetry.featureUsed(Feature.REVIEW_THREAD_REPLIED);
+      await replyToReviewThread(thread.id, text);
     } catch (e) {
       setError(errorText(e));
       setBusy(null);
@@ -713,8 +691,7 @@ function ThreadCard({
     setComposer(null);
     if (andResolve) {
       try {
-        await Telemetry.measure(Operation.GH_REVIEW_THREAD_WRITE, () => resolveReviewThread(thread.id));
-        Telemetry.featureUsed(Feature.REVIEW_THREAD_RESOLVED);
+        await resolveReviewThread(thread.id);
       } catch (e) {
         setError(`The reply was posted, but the conversation could not be resolved: ${errorText(e)}`);
       }

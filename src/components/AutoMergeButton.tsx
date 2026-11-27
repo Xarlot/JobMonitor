@@ -20,7 +20,6 @@ import type { PullRequest } from '../api/types';
 import { useConfig } from '../context/ConfigContext';
 import { useTokenCapability } from '../hooks/useTokenCapability';
 import { Modal } from './Modal';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import styles from './AutoMergeButton.module.css';
 import { tooltipWrapFixed } from '../lib/tooltipWrap';
 
@@ -52,10 +51,7 @@ function ArmDialog({
   const arm = async () => {
     setBusy(true);
     try {
-      const outcome = await Telemetry.measure(Operation.GH_AUTOMERGE_WRITE, () =>
-        armAutoMerge(owner, repo, pr, toMergeMethod(method)),
-      );
-      if (outcome.autoMergeEnabled) Telemetry.featureUsed(Feature.AUTOMERGE_ARMED);
+      const outcome = await armAutoMerge(owner, repo, pr, toMergeMethod(method));
       if (outcome.autoMergeEnabled) {
         setResult({ ok: true, message: `Auto-merge enabled (${method}). The description is cleared.` });
         onArmed();

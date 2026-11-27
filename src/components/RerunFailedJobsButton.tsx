@@ -23,7 +23,6 @@ import { workflowBasename } from '../lib/workflow';
 import { formatRelative } from '../lib/format';
 import { useTokenCapability } from '../hooks/useTokenCapability';
 import { Modal } from './Modal';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import styles from './RerunFailedJobsButton.module.css';
 
 type Outcome = { runId: number; ok: boolean; message: string };
@@ -68,10 +67,7 @@ function RerunDialog({
   const rerun = async (run: WorkflowRun) => {
     setBusy(run.id);
     try {
-      Telemetry.featureUsed(Feature.RERUN_MANUAL);
-      await Telemetry.measure(Operation.GH_RERUN_WRITE, () =>
-        rerunFailedJobs(owner, repo, run.id),
-      );
+      await rerunFailedJobs(owner, repo, run.id);
       setOutcomes((prev) => [
         ...prev.filter((o) => o.runId !== run.id),
         { runId: run.id, ok: true, message: `Re-run requested (attempt ${run.run_attempt + 1}).` },

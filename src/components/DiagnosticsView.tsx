@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Flash, FormControl, Heading, IconButton, Label, Link, Select, Text, TextInput, ToggleSwitch, SegmentedControl } from '@primer/react';
+import { Button, Flash, FormControl, Heading, IconButton, Label, Link, Select, Text, TextInput, ToggleSwitch } from '@primer/react';
 import {
   AlertIcon,
   ChevronDownIcon,
@@ -33,8 +33,6 @@ import type { DiagnosticsFocus } from '../context/NavigationContext';
 import { explainRerunEvent, FAILED_SUMMARY, HELD_SUMMARY } from '../lib/autoRerunExplain';
 import { formatRelative } from '../lib/format';
 import { usePolling } from '../hooks/usePolling';
-import { readTelemetrySpool } from '../storage/desktopTelemetry';
-import { TelemetryPane } from './TelemetryPane';
 import {
   filterRecords,
   formatLogTime,
@@ -136,62 +134,17 @@ function LogRow({ record }: { record: LogRecord }) {
   );
 }
 
-/**
- * Diagnostics answers what the app *did*: the log.
- *
- * It has a second half — the telemetry queue, what the app is about to *send* — and that one is a
- * **development build only**. The two share this tab because they share an audience, someone checking
- * on the app's behaviour, but only one of them is for the people running a release.
- */
+/** Diagnostics answers what the app *did*: the log. */
 export function DiagnosticsView({ focus = null }: { focus?: DiagnosticsFocus | null } = {}) {
-  const [pane, setPane] = useState<'log' | 'telemetry'>('log');
   const [explaining, setExplaining] = useState(focus !== null);
-  const [showTelemetry, setShowTelemetry] = useState(false);
-
-  /*
-   * The flag comes from the **main process** (`devBuild = !app.isPackaged`), not from
-   * `import.meta.env.DEV`. Those answer different questions — how the renderer bundle was built,
-   * versus whether the app is packaged — and they disagree in exactly the case that matters. The
-   * controls inside the pane are gated on the same value, so there is one source of truth for it.
-   */
-  useEffect(() => {
-    let alive = true;
-    void readTelemetrySpool().then((snapshot) => {
-      if (alive) setShowTelemetry(snapshot?.meta?.devBuild === true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   return (
     <div>
-      {/* A segmented control offering one segment is not a choice; without telemetry there is no
-          switch to show at all. */}
-      {showTelemetry && (
-        <div className={styles.flexGap2_2}>
-          <SegmentedControl aria-label="Diagnostics view" size="small">
-            <SegmentedControl.Button selected={pane === 'log'} onClick={() => setPane('log')}>
-              Log
-            </SegmentedControl.Button>
-            <SegmentedControl.Button
-              selected={pane === 'telemetry'}
-              onClick={() => setPane('telemetry')}
-            >
-              Telemetry
-            </SegmentedControl.Button>
-          </SegmentedControl>
-        </div>
-      )}
       {focus && explaining && (
         <RerunExplanation prNumber={focus.prNumber} onDismiss={() => setExplaining(false)} />
       )}
-      {showTelemetry && pane === 'telemetry' ? (
-        <TelemetryPane />
-      ) : (
-        // Narrowed to the PR: the engine writes `#123` at the start of every line about one.
-        <DiagnosticsLogView initialQuery={focus ? `#${focus.prNumber}` : ''} />
-      )}
+      {/* Narrowed to the PR: the engine writes `#123` at the start of every line about one. */}
+      <DiagnosticsLogView initialQuery={focus ? `#${focus.prNumber}` : ''} />
     </div>
   );
 }

@@ -31,7 +31,6 @@ import { useConfig } from '../context/ConfigContext';
 import { useTokenCapability } from '../hooks/useTokenCapability';
 import { MANUALLY_RERUNNABLE_CONCLUSIONS } from '../lib/autoRerun';
 import { Modal } from './Modal';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import styles from './FlowRunActions.module.css';
 
 type Result = { ok: boolean; message: string };
@@ -89,10 +88,7 @@ function RerunRunMenu({
   const rerun = async (mode: RerunMode) => {
     setBusy(true);
     try {
-      Telemetry.featureUsed(Feature.FLOW_RUN_RERUN);
-      await Telemetry.measure(Operation.GH_FLOW_RERUN_WRITE, () =>
-        mode === 'all' ? rerunRun(owner, repo, run.id) : rerunFailedJobs(owner, repo, run.id),
-      );
+      await (mode === 'all' ? rerunRun(owner, repo, run.id) : rerunFailedJobs(owner, repo, run.id));
       setResult({ ok: true, message: `Re-run requested (attempt ${run.run_attempt + 1}).` });
       onDone();
     } catch (e) {
@@ -247,10 +243,7 @@ function RunWorkflowDialog({
     if ('error' in parsed) return;
     setBusy(true);
     try {
-      Telemetry.featureUsed(Feature.FLOW_WORKFLOW_DISPATCHED);
-      await Telemetry.measure(Operation.GH_DISPATCH_WRITE, async () =>
-        dispatchWorkflow(owner, repo, await workflowRef(), ref.trim(), parsed.inputs),
-      );
+      await dispatchWorkflow(owner, repo, await workflowRef(), ref.trim(), parsed.inputs);
       setResult({ ok: true, message: `Started on ${ref.trim()}. The run appears in a few seconds.` });
       onDone();
       for (const ms of DISPATCH_REPOLL_MS) setTimeout(onDone, ms);

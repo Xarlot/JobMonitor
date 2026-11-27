@@ -106,11 +106,6 @@ export default defineConfig(({ command }) => ({
         inline: [/@primer[\\/]react/],
       },
     },
-    // The workspace packages carry their own vitest config and their own environment matrix — the
-    // telemetry schema runs its suite under both node and jsdom, which this single-environment
-    // config cannot express. Without this they would also be picked up here and run once more
-    // under the app's jsdom setup, which passes but means a failure gets reported twice from two
-    // different configurations. `npm run test:schema` runs them properly.
-    exclude: ['node_modules/**', 'dist/**', 'release/**', 'packages/**', 'server/**'],
+    exclude: ['node_modules/**', 'dist/**', 'release/**'],
   },
 }));

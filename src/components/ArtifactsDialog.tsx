@@ -10,7 +10,6 @@ import { formatBytes } from '../lib/format';
 import { useDownloads } from '../context/DownloadsContext';
 import { isDesktop } from '../storage/desktopSecret';
 import { Modal } from './Modal';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import styles from './ArtifactsDialog.module.css';
 
 type LoadState =
@@ -49,9 +48,7 @@ export function ArtifactsDialog({
 
   useEffect(() => {
     let active = true;
-    void Telemetry.measure(Operation.GH_ARTIFACT_LIST, () =>
-      ghGet<ArtifactsResponse>(runArtifactsPath(owner, repo, runId)),
-    )
+    void ghGet<ArtifactsResponse>(runArtifactsPath(owner, repo, runId))
       .then(({ data }) => {
         if (!active) return;
         const sorted = [...(data.artifacts ?? [])].sort((a, b) => a.name.localeCompare(b.name));
@@ -85,7 +82,6 @@ export function ArtifactsDialog({
     setSelected(allSelected ? new Set() : new Set(usable.map((a) => a.id)));
 
   const downloadOne = (a: Artifact) => {
-    Telemetry.featureUsed(Feature.ARTIFACT_DOWNLOADED);
     const filename = artifactFileName(a.name);
     const producer = async () => ({
       data: await fetchArtifactZip(owner, repo, a.id),
@@ -108,7 +104,6 @@ export function ArtifactsDialog({
   const downloadBundle = (items: Artifact[]) => {
     if (items.length === 0) return;
     const filename = bundleName.toLowerCase().endsWith('.zip') ? bundleName : `${bundleName}.zip`;
-    Telemetry.featureUsed(Feature.ARTIFACT_BUNDLE_DOWNLOADED);
     const producer = (report: (p: { done?: number; total?: number; phase?: string }) => void) =>
       bundleArtifacts(owner, repo, items, (p) => {
         report({ done: p.done, total: p.total, phase: p.current });

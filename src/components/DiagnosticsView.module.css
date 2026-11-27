@@ -35,11 +35,6 @@
   word-break: break-word;
 }
 
-.flexGap2_2 {
-  display: flex;
-  gap: var(--base-size-8);
-  margin-bottom: var(--base-size-16);
-}
 
 .fgMuted {
   color: var(--fgColor-muted);

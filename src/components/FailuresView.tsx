@@ -68,7 +68,6 @@ import {
 } from '../hooks/useFailureDetails';
 import styles from './FailuresView.module.css';
 import { Icon } from './Icon';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 
 /**
@@ -878,7 +877,6 @@ export function FailuresView({ focusFailure }: { focusFailure?: NavigationReques
                     leadingVisual={CopyIcon}
                     onClick={() => {
                       if (!focusedReport) return;
-                      Telemetry.featureUsed(Feature.FAILURES_REPORT_COPIED);
                       putOnClipboard(focusedReport);
                     }}
                   >
@@ -1030,7 +1028,6 @@ export function FailuresView({ focusFailure }: { focusFailure?: NavigationReques
                   : null
               }
               onCopy={() => {
-                Telemetry.featureUsed(Feature.FAILURES_REPORT_COPIED);
                 putOnClipboard(focusedReport);
               }}
               onClose={() => setReportOpen(false)}

@@ -44,7 +44,6 @@ import { combineChecksAndStatus } from '../lib/status';
 import { forkRepo, isConfigComplete } from '../storage/configStore';
 import { needsChecks, type PrEntry } from './useGitHubDashboard';
 import { usePolling } from './usePolling';
-import { Operation } from '../lib/telemetry';
 import { useVisibility } from './useVisibility';
 
 /**
@@ -580,13 +579,11 @@ export function useFeatureBranches(): FeatureBranchesState {
     fn: fetchList,
     intervalMs: listIntervalMs,
     enabled,
-    op: Operation.GH_FEATURE_BRANCHES_POLL,
   });
   const checks = usePolling({
     fn: fetchChecks,
     intervalMs: checksIntervalMs,
     enabled,
-    op: Operation.GH_CHECKS_POLL,
   });
 
   /**

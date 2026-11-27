@@ -10,7 +10,6 @@ import { CheckRunDialog } from './CheckRunDialog';
 import { ShowInFailuresButton } from './ShowInFailuresButton';
 import { formatDuration, formatRelative } from '../lib/format';
 import styles from './CheckRunsTable.module.css';
-import { Feature, Telemetry } from '../lib/telemetry';
 
 interface Row {
   key: string;
@@ -123,8 +122,6 @@ export function CheckRunsTable({
                       icon={InfoIcon}
                       aria-label="Check summary"
                       onClick={() => {
-                        Telemetry.featureUsed(Feature.PR_CHECK_RUN_DIALOG);
-                        Telemetry.featureUsed(Feature.LOGS_JOB_SUMMARY_OPENED);
                         setDialog({ jobId: r.jobId as number, kind: 'summary' });
                       }}
                       className={styles.mr1}
@@ -135,8 +132,6 @@ export function CheckRunsTable({
                       icon={TerminalIcon}
                       aria-label="Check logs"
                       onClick={() => {
-                        Telemetry.featureUsed(Feature.PR_CHECK_RUN_DIALOG);
-                        Telemetry.featureUsed(Feature.LOGS_JOB_OPENED);
                         setDialog({ jobId: r.jobId as number, kind: 'logs' });
                       }}
                       className={styles.mr1}
@@ -150,7 +145,6 @@ export function CheckRunsTable({
                     icon={LinkExternalIcon}
                     aria-label="Open on GitHub"
                     onClick={() => {
-                      Telemetry.featureUsed(Feature.PR_OPENED_EXTERNAL);
                       window.open(r.url as string, '_blank', 'noopener');
                     }}
                   />

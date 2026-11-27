@@ -1,7 +1,6 @@
 import { unzipSync, zipSync, type Zippable } from 'fflate';
 
 import type { Artifact } from '../api/types';
-import { Operation, Telemetry } from './telemetry';
 import { fetchArtifactZip } from './downloadArtifact';
 
 /** Folder-safe name derived from an artifact name (no extension, no separators). */
@@ -60,11 +59,6 @@ export async function bundleArtifacts(
     onProgress?.({ done, total: usable.length, current: a.name });
   }
 
-  // Timed on its own, separately from the downloads above. Zipping is the one part of a bundle
-  // that runs on the main thread and blocks the window, so a slow bundle caused by a big artifact
-  // and one caused by the packing itself need telling apart.
-  const zipStartedAtMs = performance.now();
   const zipped = zipSync(entries);
-  Telemetry.operationCompleted(Operation.ARTIFACT_BUNDLE_ZIP, performance.now() - zipStartedAtMs);
   return new Blob([zipped], { type: 'application/zip' });
 }

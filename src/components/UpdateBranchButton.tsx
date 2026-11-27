@@ -23,7 +23,6 @@ import { updatePullRequestBranch, type UpdateBranchMethod } from '../api/updateB
 import { useTokenCapability } from '../hooks/useTokenCapability';
 import { useDashboard } from '../context/DashboardContext';
 import { Modal } from './Modal';
-import { Feature, Operation, Telemetry } from '../lib/telemetry';
 import styles from './UpdateBranchButton.module.css';
 
 /** How far behind the base the head is: a count, or null when it could not be told. */
@@ -156,10 +155,7 @@ export function UpdateBranchButton({
   const update = async (method: UpdateBranchMethod) => {
     setBusy(true);
     try {
-      Telemetry.featureUsed(Feature.PR_BRANCH_UPDATED);
-      const head = await Telemetry.measure(Operation.GH_UPDATE_BRANCH_WRITE, () =>
-        updatePullRequestBranch(pr, method),
-      );
+      const head = await updatePullRequestBranch(pr, method);
       setResult({ ok: true, message: `Branch updated — head is now ${head.slice(0, 7)}. The checks will run again.` });
       onUpdated();
     } catch (e) {
