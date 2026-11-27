@@ -4,7 +4,11 @@ All notable changes to **Job Monitor** are documented here. The format loosely f
 [Keep a Changelog](https://keepachangelog.com/), and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.12.0]
+
+**Jobs nest by name, and a folded group shows how far it has got.** Each flow picks how its jobs are
+split in the Tree view — by the matrix suffix or at every `/`, to any depth — and a collapsed group
+shows its progress while its jobs run.
 
 ### Added
 - **Per-flow job grouping.** A flow's *Additional settings* pick how Tree splits its job names into
