@@ -4,6 +4,21 @@ All notable changes to **Job Monitor** are documented here. The format loosely f
 [Keep a Changelog](https://keepachangelog.com/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## [3.12.1]
+
+**A pull request whose run is still going no longer shows green.** Every page of a commit's checks is
+read now, not just the first hundred.
+
+### Fixed
+- **Running checks past the first page.** A pull request with more than 100 check-runs — several
+  workflows, each re-run attempt keeping its own — was judged by the first page alone, and GitHub puts
+  a re-run's running checks further down. One PR with 357 check-runs showed every check green while 20
+  jobs were still running. All pages are read now, on the pull request list and on feature branches.
+
+### Changed
+- **One way of reading paged lists.** Jobs, check-runs, workflows, pull requests and branches share
+  one reader: each page is still cached under its own ETag, so an unchanged list costs a 304 per page.
+
 ## [3.12.0]
 
 **Jobs nest by name, and a folded group shows how far it has got.** Each flow picks how its jobs are
