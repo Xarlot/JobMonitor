@@ -12,8 +12,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ghGet } from '../api/githubClient';
+import { fetchAllCheckRuns } from '../api/checkRuns';
 import {
-  checkRunsPath,
   combinedStatusPath,
   headFilter,
   pullReviewsPath,
@@ -22,7 +22,6 @@ import { listPulls } from '../api/pullRequests';
 import { fetchReviewThreads, type ReviewThread } from '../api/reviewThreads';
 import type {
   CheckRun,
-  CheckRunsResponse,
   CombinedStatus,
   OverallStatus,
   PullRequest,
@@ -387,11 +386,11 @@ export function useGitHubDashboard(): DashboardState {
       targets.map(async (e) => {
         const sha = e.pr.head.sha;
         const [crRes, stRes] = await Promise.allSettled([
-          ghGet<CheckRunsResponse>(checkRunsPath(owner, repo, sha)),
+          fetchAllCheckRuns(owner, repo, sha),
           ghGet<CombinedStatus>(combinedStatusPath(owner, repo, sha)),
         ]);
         const checkRuns =
-          crRes.status === 'fulfilled' ? crRes.value.data.check_runs : e.checkRuns;
+          crRes.status === 'fulfilled' ? crRes.value.items : e.checkRuns;
         const combined = stRes.status === 'fulfilled' ? stRes.value.data : e.combined;
         const err =
           crRes.status === 'rejected'

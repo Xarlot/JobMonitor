@@ -9,6 +9,7 @@ import {
   workflowsPath,
 } from './endpoints';
 import { ghGet, ghPost, GitHubApiError, type WriteSubject } from './githubClient';
+import { ghGetPages } from './paginate';
 import { recordPushAccess, recordWriteRefused } from './tokenCapability';
 import type {
   Repository,
@@ -40,16 +41,15 @@ export async function fetchWorkflows(owner: string, repo: string): Promise<Workf
 }
 
 async function fetchWorkflows__impl(owner: string, repo: string): Promise<Workflow[]> {
-  const byId = new Map<number, Workflow>();
-  for (let page = 1; page <= MAX_WORKFLOW_PAGES; page++) {
-    const { data } = await ghGet<WorkflowsResponse>(workflowsPath(owner, repo, page));
-    const batch = data.workflows ?? [];
-    if (batch.length === 0) break;
-    for (const w of batch) byId.set(w.id, w);
-    // A short page is the last one; total_count stops us when it is exact.
-    if (batch.length < WORKFLOWS_PER_PAGE || byId.size >= data.total_count) break;
-  }
-  return [...byId.values()];
+  const { items } = await ghGetPages({
+    path: (page) => workflowsPath(owner, repo, page),
+    items: (r: WorkflowsResponse) => r.workflows ?? [],
+    total: (r) => r.total_count,
+    key: (w) => w.id,
+    perPage: WORKFLOWS_PER_PAGE,
+    maxPages: MAX_WORKFLOW_PAGES,
+  });
+  return items;
 }
 
 /**

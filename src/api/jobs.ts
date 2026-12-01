@@ -11,8 +11,9 @@
  * page size and starts over, and the size that worked is kept for that run.
  */
 
-import { ghGet, GitHubApiError } from './githubClient';
+import { GitHubApiError } from './githubClient';
 import { runJobsPath } from './endpoints';
+import { ghGetPages, pagedCachePaths } from './paginate';
 import type { Job, JobsResponse } from './types';
 
 /** Page sizes to try, largest first. */
@@ -29,38 +30,16 @@ function isRetryableWithSmallerPage(e: unknown): boolean {
   return e instanceof GitHubApiError && (e.status === 0 || e.status >= 500);
 }
 
-async function fetchWithPageSize(
-  owner: string,
-  repo: string,
-  runId: number,
-  perPage: number,
-): Promise<Job[]> {
-  const first = await ghGet<JobsResponse>(runJobsPath(owner, repo, runId, 1, perPage));
-  const total = Math.min(first.data.total_count, MAX_JOBS);
-  const lastPage = Math.ceil(total / perPage);
-  const pages: Job[][] = [first.data.jobs];
-
-  let next = 2;
-  const worker = async () => {
-    while (next <= lastPage) {
-      const page = next++;
-      const res = await ghGet<JobsResponse>(runJobsPath(owner, repo, runId, page, perPage));
-      pages[page - 1] = res.data.jobs;
-    }
+function jobsQuery(owner: string, repo: string, runId: number, perPage: number) {
+  return {
+    path: (page: number) => runJobsPath(owner, repo, runId, page, perPage),
+    items: (r: JobsResponse) => r.jobs,
+    total: (r: JobsResponse) => r.total_count,
+    key: (j: Job) => j.id,
+    perPage,
+    maxPages: Math.ceil(MAX_JOBS / perPage),
+    concurrency: PAGE_CONCURRENCY,
   };
-  await Promise.all(Array.from({ length: Math.min(PAGE_CONCURRENCY, lastPage - 1) }, worker));
-
-  // Pages in order; de-dupe by id in case the list shifted between page reads.
-  const seen = new Set<number>();
-  const jobs: Job[] = [];
-  for (const page of pages) {
-    for (const job of page ?? []) {
-      if (seen.has(job.id)) continue;
-      seen.add(job.id);
-      jobs.push(job);
-    }
-  }
-  return jobs;
 }
 
 export async function fetchAllRunJobs(owner: string, repo: string, runId: number): Promise<Job[]> {
@@ -70,7 +49,7 @@ export async function fetchAllRunJobs(owner: string, repo: string, runId: number
 
   for (let i = 0; ; i++) {
     try {
-      const jobs = await fetchWithPageSize(owner, repo, runId, sizes[i]);
+      const { items: jobs } = await ghGetPages(jobsQuery(owner, repo, runId, sizes[i]));
       pageSizeByRun.set(key, sizes[i]);
       return jobs;
     } catch (e) {
@@ -81,13 +60,7 @@ export async function fetchAllRunJobs(owner: string, repo: string, runId: number
 
 /** Every cache key a run's jobs may sit under — one per page size and page. */
 export function runJobsCachePaths(owner: string, repo: string, runId: number): string[] {
-  const out: string[] = [];
-  for (const size of JOB_PAGE_SIZES) {
-    for (let page = 1; page <= Math.ceil(MAX_JOBS / size); page++) {
-      out.push(runJobsPath(owner, repo, runId, page, size));
-    }
-  }
-  return out;
+  return JOB_PAGE_SIZES.flatMap((size) => pagedCachePaths(jobsQuery(owner, repo, runId, size)));
 }
 
 /** Test seam. */

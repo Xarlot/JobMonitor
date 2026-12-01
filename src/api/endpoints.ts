@@ -136,8 +136,9 @@ export function repoPath(owner: string, repo: string): string {
   return `/repos/${enc(owner)}/${enc(repo)}`;
 }
 
-export function checkRunsPath(owner: string, repo: string, ref: string): string {
-  return `/repos/${enc(owner)}/${enc(repo)}/commits/${enc(ref)}/check-runs?per_page=100`;
+export function checkRunsPath(owner: string, repo: string, ref: string, page = 1): string {
+  const base = `/repos/${enc(owner)}/${enc(repo)}/commits/${enc(ref)}/check-runs?per_page=100`;
+  return page > 1 ? `${base}&page=${page}` : base;
 }
 
 export function combinedStatusPath(owner: string, repo: string, ref: string): string {

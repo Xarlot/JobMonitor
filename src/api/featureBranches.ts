@@ -10,7 +10,8 @@
  */
 
 import { matchingRefsPath } from './endpoints';
-import { ghGet, GitHubApiError } from './githubClient';
+import { GitHubApiError } from './githubClient';
+import { ghGetPages } from './paginate';
 import type { GitRef } from './types';
 
 /** Safety cap. 100 refs per page, so ~1000 feature branches — far past any real repo. */
@@ -43,25 +44,19 @@ export async function fetchBranchesUnder(
   repo: string,
   prefix: string,
 ): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  for (let page = 1; page <= MAX_REF_PAGES; page++) {
-    const path = `${matchingRefsPath(owner, repo, `heads/${prefix}`)}?per_page=${REFS_PER_PAGE}${
-      page > 1 ? `&page=${page}` : ''
-    }`;
-    let batch: GitRef[];
-    try {
-      ({ data: batch } = await ghGet<GitRef[]>(path));
-    } catch (e) {
-      if (e instanceof GitHubApiError && e.status === 404) return out;
-      throw e;
-    }
+  const { items } = await ghGetPages({
+    path: (page) =>
+      `${matchingRefsPath(owner, repo, `heads/${prefix}`)}?per_page=${REFS_PER_PAGE}${
+        page > 1 ? `&page=${page}` : ''
+      }`,
     // A single exact match answers with an object rather than an array. It cannot happen
     // for a prefix ending in `/`, but the prefix is user-editable, so handle it.
-    if (!Array.isArray(batch)) batch = [batch as GitRef];
-    for (const ref of batch) out.set(shortName(ref.ref), ref.object.sha);
-    if (batch.length < REFS_PER_PAGE) break;
-  }
-  return out;
+    items: (r: GitRef[] | GitRef) => (Array.isArray(r) ? r : [r]),
+    perPage: REFS_PER_PAGE,
+    maxPages: MAX_REF_PAGES,
+    isEnd: (e) => e instanceof GitHubApiError && e.status === 404,
+  });
+  return new Map(items.map((ref) => [shortName(ref.ref), ref.object.sha]));
 }
 
 /**

@@ -21,6 +21,7 @@ import {
   pullsPath,
 } from './endpoints';
 import { ghGet, ghWriteJson, GitHubApiError, type WriteSubject } from './githubClient';
+import { ghGetPages } from './paginate';
 import { recordWriteRefused } from './tokenCapability';
 import type { PullRequest } from './types';
 
@@ -169,13 +170,14 @@ export async function listPulls(
   opts: Omit<Parameters<typeof pullsPath>[2], 'page' | 'perPage'> = {},
   enough: (soFar: PullRequest[]) => boolean = () => false,
 ): Promise<PullPages> {
-  const pulls: PullRequest[] = [];
-  for (let page = 1; page <= MAX_PULL_PAGES; page++) {
-    const { data } = await ghGet<PullRequest[]>(pullsPath(owner, repo, { ...opts, page }));
-    pulls.push(...data);
-    if (data.length < 100 || enough(pulls)) return { pulls, pages: page, truncated: false };
-  }
-  return { pulls, pages: MAX_PULL_PAGES, truncated: true };
+  const { items, pages, truncated } = await ghGetPages({
+    path: (page) => pullsPath(owner, repo, { ...opts, page }),
+    items: (r: PullRequest[]) => r,
+    perPage: 100,
+    maxPages: MAX_PULL_PAGES,
+    enough,
+  });
+  return { pulls: items, pages, truncated };
 }
 
 export interface PullPages {

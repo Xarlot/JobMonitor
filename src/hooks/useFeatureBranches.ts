@@ -22,7 +22,6 @@ import { fetchFeatureBranches, type FeatureBranch } from '../api/featureBranches
 import { verifyForkParent, type ForkParentCheck } from '../api/forkSync';
 import { syncBranchName } from '../api/featureBranchActions';
 import {
-  checkRunsPath,
   combinedStatusPath,
   comparePath,
   pullPath,
@@ -30,8 +29,8 @@ import {
   repoPath,
 } from '../api/endpoints';
 import { ghGet } from '../api/githubClient';
+import { fetchAllCheckRuns } from '../api/checkRuns';
 import type {
-  CheckRunsResponse,
   CombinedStatus,
   Comparison,
   PullRequest,
@@ -489,13 +488,13 @@ export function useFeatureBranches(): FeatureBranchesState {
         const [detailRes, crRes, stRes] = await Promise.allSettled([
           ghGet<PullRequest>(pullPath(upstreamOwner, upstreamRepo, e.pr.number)),
           wantChecks
-            ? ghGet<CheckRunsResponse>(checkRunsPath(upstreamOwner, upstreamRepo, sha))
+            ? fetchAllCheckRuns(upstreamOwner, upstreamRepo, sha)
             : Promise.reject(new Error('skipped')),
           wantChecks
             ? ghGet<CombinedStatus>(combinedStatusPath(upstreamOwner, upstreamRepo, sha))
             : Promise.reject(new Error('skipped')),
         ]);
-        const checkRuns = crRes.status === 'fulfilled' ? crRes.value.data.check_runs : e.checkRuns;
+        const checkRuns = crRes.status === 'fulfilled' ? crRes.value.items : e.checkRuns;
         const combined = stRes.status === 'fulfilled' ? stRes.value.data : e.combined;
         const pr = detailRes.status === 'fulfilled' ? detailRes.value.data : e.pr;
         const err = !wantChecks
