@@ -212,6 +212,8 @@ export interface CheckRun {
   html_url: string | null;
   details_url: string | null;
   app: { slug: string; name: string } | null;
+  /** The check suite it belongs to — for GitHub Actions, one per workflow run. */
+  check_suite?: { id: number } | null;
 }
 
 export interface CheckRunsResponse {
@@ -255,6 +257,8 @@ export interface WorkflowRun {
   path?: string;
   /** Numeric id of the workflow this run belongs to. */
   workflow_id?: number;
+  /** The check suite holding this run's check-runs. */
+  check_suite_id?: number;
 }
 
 export interface WorkflowRunsResponse {

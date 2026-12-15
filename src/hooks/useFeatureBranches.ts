@@ -29,7 +29,7 @@ import {
   repoPath,
 } from '../api/endpoints';
 import { ghGet } from '../api/githubClient';
-import { fetchAllCheckRuns } from '../api/checkRuns';
+import { fetchCurrentCheckRuns } from '../api/checkRuns';
 import type {
   CombinedStatus,
   Comparison,
@@ -488,7 +488,7 @@ export function useFeatureBranches(): FeatureBranchesState {
         const [detailRes, crRes, stRes] = await Promise.allSettled([
           ghGet<PullRequest>(pullPath(upstreamOwner, upstreamRepo, e.pr.number)),
           wantChecks
-            ? fetchAllCheckRuns(upstreamOwner, upstreamRepo, sha)
+            ? fetchCurrentCheckRuns(upstreamOwner, upstreamRepo, sha)
             : Promise.reject(new Error('skipped')),
           wantChecks
             ? ghGet<CombinedStatus>(combinedStatusPath(upstreamOwner, upstreamRepo, sha))

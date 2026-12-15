@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ghGet } from '../api/githubClient';
-import { fetchAllCheckRuns } from '../api/checkRuns';
+import { fetchCurrentCheckRuns } from '../api/checkRuns';
 import {
   combinedStatusPath,
   headFilter,
@@ -386,7 +386,7 @@ export function useGitHubDashboard(): DashboardState {
       targets.map(async (e) => {
         const sha = e.pr.head.sha;
         const [crRes, stRes] = await Promise.allSettled([
-          fetchAllCheckRuns(owner, repo, sha),
+          fetchCurrentCheckRuns(owner, repo, sha),
           ghGet<CombinedStatus>(combinedStatusPath(owner, repo, sha)),
         ]);
         const checkRuns =
