@@ -4,6 +4,20 @@ All notable changes to **Job Monitor** are documented here. The format loosely f
 [Keep a Changelog](https://keepachangelog.com/), and the project uses
 [semantic versioning](https://semver.org/).
 
+## [3.13.0]
+
+**A pull request no longer shows the jobs of a run that was replaced.** When a workflow runs twice on
+the same head, only the newer run's checks count, as on GitHub's own pull request page.
+
+### Fixed
+- **Jobs of replaced runs.** Each workflow run keeps its own check-runs on the commit, so when a
+  workflow ran again on the same head — a concurrency group cancelling the older run, or a new run
+  started rather than the old one re-run — the old run's jobs stayed on the pull request. Since every
+  page of checks is read, they showed up: one PR listed 24 cancelled jobs of a replaced run beside the
+  green run that took its place, and read as failed. Only the newest run of each workflow and trigger
+  counts now, on the pull request list and on feature branches. Checks from other apps are kept, and if
+  the commit's runs can't be listed, every check is kept, as before.
+
 ## [3.12.1]
 
 **A pull request whose run is still going no longer shows green.** Every page of a commit's checks is
